@@ -895,14 +895,17 @@ function roblox() {
   const have = Object.keys(RBX).filter(k => x.days[k]); if (!have.includes(rbxM)) rbxM = have[0];
   // Roblox sends rates either as 0.05 or 5: a series that never passes 1 is a fraction
   const showOf = (k, vals) => RBX[k][1] !== 'pct' ? RBX[k][1] : Math.max(...vals) <= 1 ? p1 : v => v.toFixed(1) + '%';
-  const last = k => { const e = Object.entries(x.days[k]).sort(); return e.slice(-7).reduce((a, b) => a + b[1], 0) / Math.min(7, e.length); };
+  const last = k => { const e = Object.entries(x.days[k]).sort(); const l = e.slice(-7);
+    if (!/Retention|CVR|^Average|Rate|Fps/.test(k) || !x.days.DailyActiveUsers) return total(l, d => d[1]) / l.length;
+    // rates and averages count each day by its players, or a day with 8 players weighs as much as one with 2,000
+    const n = d => x.days.DailyActiveUsers[d[0]] || 0, all = total(l, n); return all ? total(l, d => d[1] * n(d)) / all : null; };
   const days = Object.keys(x.days[rbxM]).sort();
-  $('rbx').innerHTML = `<p class="sub" style="margin-bottom:14px">From Roblox, copied ${ago(x.updated)}. Each number is the average of its newest 7 days. Press one to see it day by day.</p><div class="g c4">${have.map(k => `<button class="card kpi" data-rbx="${k}" aria-pressed="${k === rbxM}"><small>${RBX[k][0]}</small><b>${esc(showOf(k, Object.values(x.days[k]))(last(k)))}</b></button>`).join('')}</div><div class="card g"><div><h2 style="margin-bottom:12px">${RBX[rbxM][0]}, day by day</h2><div id="rbxC"></div></div></div>${Object.entries(RSPLIT).filter(([d]) => x.by?.[d]).map(([d, n]) => `<div class="card" style="margin-bottom:18px"><div class="top"><h2>${n}, last ${x.splitDays} days</h2></div><div class="scroll"><table id="rb_${d}"></table></div></div>`).join('')}`;
+  $('rbx').innerHTML = `<p class="sub" style="margin-bottom:14px">From Roblox, copied ${ago(x.updated)}. Each number is the daily average of its newest 7 days. Press one to see it day by day.</p><div class="g c4">${have.map(k => `<button class="card kpi" data-rbx="${k}" aria-pressed="${k === rbxM}"><small>${RBX[k][0]}</small><b>${last(k) == null ? '–' : esc(showOf(k, Object.values(x.days[k]))(last(k)))}</b>${last(k) == null ? '<em>too early to tell</em>' : ''}</button>`).join('')}</div><div class="card g"><div><h2 style="margin-bottom:12px">${RBX[rbxM][0]}, day by day</h2><div id="rbxC"></div></div></div>${Object.entries(RSPLIT).filter(([d]) => x.by?.[d]).map(([d, n]) => `<div class="card" style="margin-bottom:18px"><div class="top"><h2>${n}, last ${x.splitDays} days</h2></div><div class="scroll"><table id="rb_${d}"></table></div></div>`).join('')}`;
   lines($('rbxC'), [{ name: RBX[rbxM][0].toLowerCase(), v: days.map(d => x.days[rbxM][d]), c: O[0] }], days.map(nice), showOf(rbxM, Object.values(x.days[rbxM])));
   for (const d of Object.keys(RSPLIT)) if (x.by?.[d]) {
     const rows = Object.entries(x.by[d]).map(([k, v]) => ({ k, ...v })), ks = Object.keys(RBX).filter(k => rows.some(r => r[k] != null));
     const cols = ks.map(k => [RBX[k][0].replace('Players per day', 'Players'), r => r[k], showOf(k, rows.map(r => r[k] ?? 0))]);
-    if (d === 'AcquisitionSource') cols.push(['Saw it → played', r => share(r.UniqueUsersWithPlaySessions, r.UniqueUsersWithImpressions), p1]);
+    if (d === 'AcquisitionSource') cols.push(['Saw it → played', r => r.UniqueUsersWithPlaySessions > r.UniqueUsersWithImpressions ? null : share(r.UniqueUsersWithPlaySessions, r.UniqueUsersWithImpressions), p1]);
     table('rb_' + d, [[RSPLIT[d].replace(/^By /, '').replace(/^Where.*/, 'Source').replace(/^./, c => c.toUpperCase()), r => d === 'Country' ? regionName(r.k) : r.k], ...cols], rows.sort((a, b) => (b[ks[0]] || 0) - (a[ks[0]] || 0)));
   }
 }
