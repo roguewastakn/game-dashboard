@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Live ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eafff5);--mute:light-dark(#5b6560,#8fb3a3);--em:#00a86b;--emk:light-dark(#00a86b,#0a3d29);--pink:light-dark(#ffd6e0,#3a1823);--pk:light-dark(#e0517a,#ff8fb0);--line:light-dark(#e6ebe8,#123326)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0}
+h1{font-size:20px;margin:0;font-weight:800}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c33;margin-right:8px;vertical-align:1px}
+.dot.on{background:var(--em);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #00a86b88}70%,100%{box-shadow:0 0 0 10px #00a86b00}}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border-radius:18px;overflow:hidden}
+.big{background:var(--emk);color:#fff;padding:28px}
+.big small{font-size:15px;opacity:.85}
+.big b{display:block;font-size:clamp(48px,9vw,96px);line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.big .sub{margin-top:8px;font-size:17px}
+.side{background:var(--pink);padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center}
+.k small{display:block;color:var(--mute);font-size:14px}
+.k b{font-size:28px;font-weight:800;line-height:1.1}
+.k em{font-style:normal;font-size:14px;color:var(--mute);margin-left:6px}
+section{margin-top:32px}
+h2{font-size:22px;margin:0 0 12px;line-height:1.15}
+h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpis .k{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1.5px solid var(--line)}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.bars>div>i{display:block;background:var(--em);border-radius:3px 3px 0 0;min-height:1px}
+.bars>div>i.b{background:var(--pk);border-radius:0}
+.bars>div.today>i{background:var(--ink)}
+.bars>div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:3px 7px;border-radius:6px;white-space:nowrap;margin-bottom:4px;z-index:2}
+.bars.thin{gap:1px;height:120px}.bars.thin>div>i{border-radius:1px}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+.legend{font-size:14px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:0}
+.items>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:7px 0;border-bottom:1px solid var(--line)}
+.items i{display:block;height:5px;background:var(--em);border-radius:3px;margin-top:4px}
+.items span{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.h{font-weight:600}
+td.wip{font-style:italic;opacity:.7}
+#feed{list-style:none;margin:0;padding:0}
+#feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+#feed li.new{animation:flash 2.4s ease-out}
+@keyframes flash{0%{background:#00a86b55}100%{background:transparent}}
+.amt{font-weight:800;font-size:20px;color:var(--em);white-space:nowrap}
+.who,.when{color:var(--mute);font-size:14px}.when{text-align:end;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--pink)}
+.fn>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.fn .t{height:16px;background:var(--line);border-radius:3px;overflow:hidden}.fn .t i{display:block;height:100%;background:var(--em)}
+.fn .worst .t i{background:var(--pk)}.fn .worst{font-weight:600}
+.fn span:last-child{text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.fn+h3,.fn+.note+h3{margin-top:24px}
+.empty{color:var(--mute);padding:16px 0}
+#setup{max-width:600px;margin:32px auto;display:none}
+#setup p,#setup li{color:var(--mute)}
+#setup form{display:grid;gap:10px}
+#setup label{font-weight:600;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.note{color:var(--mute);font-size:14px;margin-top:24px}
+.demo{background:var(--pink);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px;display:none}
+#span{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1.5px solid var(--line);margin-bottom:16px}
+#dates{display:none;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#dates.on{display:flex}
+#spanNote{color:var(--mute);font-size:14px;margin:6px 0 0}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+#tiles button{text-align:start;padding:12px 14px;border-radius:14px;font-weight:400;line-height:1.35}
+#tiles small,#tiles em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+#tiles b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+#tiles button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#tiles em.up{color:light-dark(#007a4d,#3ddc97)}#tiles em.down{color:light-dark(#b3264f,#ff8fb0)}
+.bars>div.off>i{opacity:.35}
+.bars>div:nth-child(-n+4):hover::after{left:0;transform:none}
+.bars>div:nth-last-child(-n+4):hover::after{left:auto;right:0;transform:none}
+#leaks{list-style:none;margin:0;padding:0}
+#leaks li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+#leaks li>b{font-size:26px;font-weight:800;line-height:1.2}
+#leaks p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.fn small{color:var(--mute);font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2{margin:0}
+@media(max-width:760px){.hero,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#span .ctrl{flex-wrap:nowrap;overflow-x:auto}#span .ctrl button{flex:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span class="dot" id="dot"></span><span id="status">Connecting…</span></h1>
+  <div class="ctrl">
+    <button id="bNet" aria-pressed="true">Net (your 70%)</button>
+    <button id="bGross" aria-pressed="false">Gross</button>
+    <button id="bSound" aria-pressed="false">Cha-ching sound</button>
+    <button id="bTests" aria-pressed="false">Show Studio tests</button>
+    <button id="bSetup">Connection</button>
+  </div>
+</header>
+
+<div id="setup">
+  <h1>Enter the password</h1>
+  <p>It shows the numbers and can't change anything. This browser remembers it.</p>
+  <form id="viewForm">
+    <label for="fPass">Password</label>
+    <input id="fPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+    <p id="passNote" role="alert"></p>
+    <div class="row"><button type="submit" id="bView">Open the dashboard</button></div>
+  </form>
+  <details>
+  <summary>Owner: connect with the database secret</summary>
+  <p>Paste the same two values you put in <code>ServerStorage.Modules.LiveOpsSecrets</code>. They stay in this browser only.</p>
+  <form id="form">
+    <label for="fUrl">Database URL</label>
+    <input id="fUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+    <label for="fKey">Database secret</label>
+    <input id="fKey" type="password" autocomplete="off" spellcheck="false">
+    <div class="row"><button type="submit">Connect</button><button type="button" id="bDemo">Preview with sample data</button></div>
+  </form>
+  </details>
+</div>
+
+<div id="app">
+  <div class="demo" id="demoNote">Sample data. Press Connection to hook up your real database.</div>
+  <div id="span">
+    <div class="ctrl" role="group" aria-label="Dates to show">
+      <button data-span="today">Today</button><button data-span="yesterday">Yesterday</button><button data-span="7">Last 7 days</button><button data-span="30">Last 30 days</button><button data-span="all">All time</button><button data-span="custom">Pick dates</button>
+    </div>
+    <div id="dates"><label for="dFrom">From</label><input type="date" id="dFrom"><label for="dTo">to</label><input type="date" id="dTo"></div>
+    <p id="spanNote"></p>
+  </div>
+
+  <div class="hero">
+    <div class="big"><small id="kMadeL"></small><b id="kMade">0</b><div class="sub" id="kMadeSub"></div></div>
+    <div class="side">
+      <div class="k"><small>Playing now</small><b id="kCcu">0</b><em id="kServers"></em></div>
+      <div class="k"><small>Peak today</small><b id="kPeak">0</b></div>
+      <div class="k"><small>R$ in the last hour</small><b id="kHour">0</b></div>
+      <div class="k"><small>R$ all time (tracked)</small><b id="kAll">0</b></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>How the game is doing</h2>
+    <p class="note" style="margin:0 0 12px">Press a number to see it day by day.</p>
+    <div id="tiles"></div>
+    <h3 id="tHead"></h3>
+    <div class="bars" id="trend"></div><div class="axis"><span id="tA"></span><span id="tB"></span></div>
+    <div class="legend" id="tLegend"><i style="background:var(--em)"></i>returning<i style="background:var(--pk)"></i>new</div>
+    <p class="note" id="tNote" style="margin-top:8px"></p>
+  </section>
+
+  <section>
+    <h2>Biggest leaks to fix</h2>
+    <ul id="leaks"></ul>
+  </section>
+
+  <section>
+    <h2 id="fHead">Where players drop off</h2>
+    <p class="note" id="fNote" style="margin:0 0 12px"></p>
+    <div class="grid">
+      <div><h3>New players: first join to first round</h3><div class="fn" id="fOn"></div>
+        <p class="note">% = share of new players who reached the step. Quest and crate can be skipped, so a later step can be higher. Pink = the biggest loss on the way.</p></div>
+      <div><h3>How long new players stay the first time</h3><div class="fn" id="fVisit"></div>
+        <h3>Playtime gifts claimed</h3><div class="fn" id="fGifts"></div>
+        <h3>Every round</h3><div class="fn" id="fRound"></div>
+        <h3>1v1</h3><div class="fn" id="fDuel"></div></div>
+    </div>
+    <h3 style="margin-top:24px">Left mid-round, by mode</h3>
+    <div class="scroll"><table><thead><tr><th>Mode</th><th>Seats played</th><th>Left mid-round</th><th>Share</th></tr></thead><tbody id="fModes"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2 id="rHead">Retention</h2>
+    <div class="kpis" id="rKpis"></div>
+    <div class="scroll"><table><thead><tr><th>First played</th><th>New</th><th>Day 1</th><th>Day 3</th><th>Day 7</th><th>Day 14</th><th>Day 30</th></tr></thead><tbody id="cohorts"></tbody></table></div>
+    <p class="note">Always all tracked days, whatever dates you pick. Day N = share of that day's new players who came back exactly N days later. Italic = that day isn't over yet.</p>
+  </section>
+
+  <div class="grid">
+    <section><h2>Best sellers</h2><div class="items" id="items"></div><p class="note" id="iNote" style="margin-top:8px"></p></section>
+    <section><h2>Top buyers</h2><div class="items" id="buyers"></div></section>
+  </div>
+
+  <section>
+    <h2 id="cHead">Players online</h2>
+    <div class="bars thin" id="ccu"></div><div class="axis"><span>00:00</span><span>12:00</span><span>24:00</span></div>
+    <p class="note" style="margin-top:8px">5-minute steps, UTC. The game only keeps the last 3 days of this.</p>
+  </section>
+
+  <section>
+    <div class="head"><h2>Every day in numbers</h2><button id="bCsv">Download for a spreadsheet</button></div>
+    <div class="scroll"><table><thead><tr id="dHead"></tr></thead><tbody id="dRows"></tbody></table></div>
+  </section>
+
+  <section><h2>Sales</h2><ul id="feed"></ul></section>
+  <p class="note">R$ = Robux. Net is the 70% Roblox pays you for products and passes. Days are UTC. Premium Payouts, private servers and avatar item sales aren't visible to game servers, so they're not in these numbers.</p>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('liveops.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('liveops.' + k, JSON.stringify(v)); } catch {} }
+};
+// the view-only key, locked with the password (tools/dashboard-view-password.mjs writes this line)
+const VIEW = {"rounds":600000,"salt":"Ut6KMJ/YbyTwMcTga4fIpQ==","iv":"y/aT8ZB7EkovrZ3Y","box":"bPcwuyBz+sjd4/cGSUaL/iB2ZopLoNszbGEJq5M/l3o+LoEdFw7+LHOVvGdub7vkwLNo+SwRodLiL1V/7qhFlpoxc0YY2th+dbr/1sE19YGnDM6w/v3Fft5EyE2S3GjuJRhm15/MmFOd05Tvub7xGFOylhzSvxjz60HVgOkFC5gdJySi4ZzJ9uTb1O/LibDjfwmSfc24MiKbd2xhQY1nlZ+zUdmwf9Ig9tFsV2LlCJpF7JJ4oW+OFRXl7NbHhfyaRwcO4Tm1KcMSVaSEKP01+p9D8R0ETMZZZV6cqFgK0qjq8eS1n2PnohutemV1gNyt3wk8XiMjAywtXNzWV/BaVJai7XKqVYAoJkWYhZT5+WNeO65AMZKmc6veqHc="};
+let conn = store.get('conn', null);            // {url, key, view?}
+let mode = store.get('mode', 'net'), showTests = store.get('tests', false), sound = false, demo = false;
+let span = store.get('span', { k: 'all' }), metric = store.get('metric', 'sess');
+let db = { sales: {}, stats: {}, live: {}, ccu: {} };
+let ccuPast = {};                              // finished days' player curves: day -> slots
+const SALES_MAX = 2000;                        // newest sales loaded (item and buyer lists come from these)
+let streams = [], ready = new Set(), seenSales = new Set(), ccuDay = '';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n || 0).toLocaleString();
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '–';
+const now = () => Date.now() / 1000;
+const utcDay = t => new Date(t * 1000).toISOString().slice(0, 10);
+const ago = t => { const s = now() - t; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return new Date(t * 1000).toLocaleDateString(); };
+const minSec = x => { x = Math.round(x); return x < 60 ? x + 's' : x < 3600 ? Math.floor(x / 60) + 'm ' + String(x % 60).padStart(2, '0') + 's' : Math.floor(x / 3600) + 'h ' + String(Math.floor(x % 3600 / 60)).padStart(2, '0') + 'm'; };
+const addDays = (d, n) => utcDay(Date.parse(d + 'T00:00:00Z') / 1000 + n * 86400);
+const listDays = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; };
+const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const money = o => mode === 'net' ? (o?.n ?? o?.net ?? 0) : (o?.g ?? o?.gross ?? 0);
+
+// ---------- the cha-ching (an original synth: drawer clack, then a bright two-bell ring) ----------
+function chaching() {
+  if (!sound) return;
+  try {
+    const ac = chaching.ac ??= new AudioContext(), t0 = ac.currentTime + .02;
+    const noise = ac.createBuffer(1, ac.sampleRate * .12, ac.sampleRate), d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * .025));
+    const n = ac.createBufferSource(), hp = ac.createBiquadFilter(), ng = ac.createGain();
+    n.buffer = noise; hp.type = 'bandpass'; hp.frequency.value = 3200; hp.Q.value = .8; ng.gain.value = .6;
+    n.connect(hp).connect(ng).connect(ac.destination); n.start(t0);
+    [[2093, 0.11], [2637, 0.2]].forEach(([f, at]) => {
+      [1, 2.76, 5.4].forEach((m, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = t0 + at;
+        o.type = 'sine'; o.frequency.value = f * m;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime([.28, .09, .04][i], t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + [1.1, .5, .25][i]);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1.2);
+      });
+    });
+  } catch {}
+}
+
+// ---------- Firebase streaming ----------
+function setPath(rootKey, path, data, merge) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) { db[rootKey] = merge ? { ...(db[rootKey] || {}), ...data } : (data ?? {}); return; }
+  let o = db[rootKey] ??= {};
+  for (const p of parts.slice(0, -1)) o = o[p] = (o[p] && typeof o[p] === 'object') ? o[p] : {};
+  const last = parts.at(-1);
+  if (merge) { o[last] = { ...(o[last] || {}) }; for (const [k, v] of Object.entries(data || {})) { if (v === null) delete o[last][k]; else o[last][k] = v; } }
+  else if (data === null) delete o[last]; else o[last] = data;
+}
+
+function openStream(rootKey, path, query = '') {
+  const url = `${conn.url}/${path}.json?auth=${encodeURIComponent(conn.key)}${query}`;
+  const es = new EventSource(url);
+  const handle = merge => e => {
+    try {
+      const { path: p, data } = JSON.parse(e.data);
+      if (merge) for (const [k, v] of Object.entries(data || {})) setPath(rootKey, p.replace(/\/$/, '') + '/' + k, v, false);
+      else setPath(rootKey, p, data, false);
+      if (rootKey === 'sales') onSales();
+      ready.add(rootKey); status(); render();
+    } catch {}
+  };
+  es.addEventListener('put', handle(false));
+  es.addEventListener('patch', handle(true));
+  es.addEventListener('auth_revoked', () => fail('Secret rejected'));
+  es.addEventListener('cancel', () => fail('Database said no (check the URL and secret)'));
+  es.onerror = () => { ready.delete(rootKey); status(); };
+  streams.push(es);
+}
+
+function fail(msg) { $('status').textContent = msg; $('dot').className = 'dot'; }
+function status() {
+  if (demo) { $('dot').className = 'dot on'; $('status').textContent = 'Demo'; return; }
+  const live = ready.size >= 3;
+  $('dot').className = 'dot' + (live ? ' on' : '');
+  $('status').textContent = live ? 'Live' : 'Connecting…';
+}
+
+function connect() {
+  streams.forEach(s => s.close()); streams = []; ready.clear();
+  ccuPast = {};
+  db = { sales: {}, stats: {}, live: {}, ccu: {} }; seenSales = new Set(); firstSales = true;
+  $('demoNote').style.display = demo ? 'block' : 'none';
+  if (demo) { makeDemo(); status(); render(); showApp(true); return; }
+  if (!conn?.url || !conn?.key) { showApp(false); fail('Not connected'); return; }
+  showApp(true); status();
+  openStream('sales', 'sales', '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + SALES_MAX);
+  openStream('stats', 'stats');
+  openStream('live', 'live');
+  ccuDay = utcDay(now());
+  openStream('ccu', 'ccu/' + ccuDay);
+  const c = conn;
+  for (const d of [addDays(ccuDay, -1), addDays(ccuDay, -2)]) fetch(`${c.url}/ccu/${d}.json?auth=${encodeURIComponent(c.key)}`).then(r => r.ok ? r.json() : null).then(v => { if (v && c === conn && !demo) { ccuPast[d] = v; render(); } }).catch(() => {});
+}
+function showApp(on) { $('setup').style.display = on ? 'none' : 'block'; $('app').style.display = on ? 'block' : 'none'; }
+
+let firstSales = true;
+function onSales() {
+  const fresh = [];
+  for (const [id, s] of Object.entries(db.sales || {})) if (!seenSales.has(id)) { seenSales.add(id); if (!firstSales) fresh.push(s); s._id = id; s._fresh = !firstSales; }
+  if (firstSales) { setTimeout(() => firstSales = false, 1500); return; }
+  const shown = fresh.filter(s => showTests || !s.test);
+  if (shown.length) { chaching(); document.title = `+${fmt(money(shown[0]))} R$ · Live ops`; clearTimeout(onSales.t); onSales.t = setTimeout(() => document.title = 'Live ops', 8000); }
+}
+
+// ---------- drop-off (AnalyticsService + PlayerStatsService: /stats/funnels/<day>) ----------
+const ONB = [['Joined', 'Joined'], ['IntroStarted', 'Intro started'], ['CutsceneDone', 'Watched cutscene'], ['BossWord1', 'First boss word'], ['BossBeaten', 'Beat the boss'], ['TourDone', 'Intro over'], ['FirstRoundJoined', 'Joined a round'], ['FirstWordSolved', 'First word right'], ['FirstRoundFinished', 'Finished a round'], ['QuestClaimed', 'Claimed quest'], ['CrateOpened', 'Opened crate'], ['FirstOwnSpend', 'Spent coins'], ['FirstRobux', 'Spent Robux']];
+const RND = [['Joined', 'Joined'], ['Typed', 'Typed something'], ['SolvedWord', 'Got a word right'], ['ReachedResults', 'Stayed to results']];
+const DUEL = [['Waiting', 'Waiting'], ['Started', 'Started'], ['Finished', 'Finished'], ['JoinedRound', 'Then joined a round']];
+const VISIT = [['under1m', 'Under 1 min'], ['1to3m', '1–3 min'], ['3to5m', '3–5 min'], ['5to10m', '5–10 min'], ['10to20m', '10–20 min'], ['over20m', '20+ min']];
+const GIFTS = [1, 3, 5, 8, 12, 17, 25, 40, 60, 90, 120, 150, 180].map(m => ['m' + m, m + ' min']); // Config.PlayGifts.Steps
+const NOFUN = '<p class="empty">No data for these days yet. It starts once the updated game is published.</p>';
+
+function sumInto(out, o) { for (const [k, v] of Object.entries(o || {})) { if (v && typeof v === 'object') sumInto(out[k] ??= {}, v); else out[k] = (out[k] || 0) + (+v || 0); } return out; }
+function bars(steps, o, base, worst = -1, old, oldBase) {
+  if (!steps.some(([k]) => o?.[k])) return NOFUN;
+  return steps.map(([k, name], i) => { const v = o[k] || 0; return `<div class="${i === worst ? 'worst' : ''}"><span>${name}</span><div class="t"><i style="width:${base ? Math.min(100, v / base * 100) : 0}%"></i></div><span>${fmt(v)} · ${pct(v, base)}${oldBase ? `<br><small>was ${pct(old?.[k] || 0, oldBase)}</small>` : ''}</span></div>`; }).join('');
+}
+const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+function funnelsFor(list) {
+  const f = {}, all = db.stats?.funnels || {}; let days = 0;
+  for (const d of list) if (all[d]) { days++; sumInto(f, all[d]); }
+  // a skipped step still means they got past it: reached = the most players seen at this step or any later one
+  const on = f.onboarding || {}, core = ONB.slice(0, 11).map(([k]) => on[k] || 0), reached = core.map((_, i) => Math.max(...core.slice(i)));
+  let worst = -1, lost = 0;
+  for (let i = 1; i < reached.length; i++) if (reached[i - 1] - reached[i] > lost) { lost = reached[i - 1] - reached[i]; worst = i; }
+  return { f, days, worst, lost };
+}
+
+// ---------- picked dates ----------
+// "Last 7 / 30 days" are full days up to yesterday: a half-finished today would drag every average and comparison down
+const firstDay = () => Object.entries(db.stats?.days || {}).filter(([, v]) => v?.sessions).map(([d]) => d).sort()[0] || utcDay(now());
+function getSpan() {
+  const today = utcDay(now()), first = firstDay(), yest = addDays(today, -1);
+  let from, to, label;
+  if (span.k === 'today') { from = to = today; label = 'Today'; }
+  else if (span.k === 'yesterday') { from = to = yest; label = 'Yesterday'; }
+  else if (span.k === 'all') { from = first; to = today; label = 'All time'; }
+  else if (span.k === 'custom') { from = span.from; to = span.to > today ? today : span.to; label = from === to ? nice(from) : `${nice(from)} to ${nice(to)}`; }
+  else { const n = +span.k || 7; from = addDays(yest, 1 - n); to = yest; label = `Last ${n} days`; }
+  const wanted = listDays(from, to).length, list = listDays(from < first ? first : from, to), prevTo = addDays(from, -1), prevFrom = addDays(from, -wanted);
+  return { from, to, label, list, wanted, today, first, partial: to >= today, prev: span.k !== 'all' && wanted && prevFrom >= first ? listDays(prevFrom, prevTo) : null };
+}
+const tableDays = w => (w.wanted > 1 ? w.list : listDays(addDays(w.to, -13) < w.first ? w.first : addDays(w.to, -13), w.to)).slice().reverse();
+
+function agg(list) {
+  const a = { days: list.length, dau: 0, new: 0, ret: 0, sessions: 0, playtime: 0, c: 0, g: 0, n: 0, payers: 0, back: 0, due: 0, timedVisits: 0, timedPlayers: 0 }, today = utcDay(now());
+  for (const d of list) {
+    const v = db.stats?.days?.[d] || {}, c = db.stats?.cohorts?.[d];
+    for (const k of ['dau', 'new', 'ret', 'sessions', 'playtime', 'c', 'g', 'n', 'payers']) a[k] += +v[k] || 0;
+    if (v.playtime) { a.timedVisits += +v.sessions || 0; a.timedPlayers += +v.dau || 0; } // a day without saved playtime must not count as 0 minutes
+    if (c?.size && addDays(d, 1) < today) { a.back += c.d1 || 0; a.due += c.size; }
+  }
+  return a;
+}
+const asPct = v => Math.round(v * 1000) / 10 + '%', one = v => v.toFixed(v < 10 ? 1 : 0), whole = v => fmt(v);
+const METRICS = {
+  sess:  { name: 'Average session',       show: minSec, f: a => a.timedVisits ? a.playtime / a.timedVisits : null, live: true },
+  time:  { name: 'Playtime per player a day', show: minSec, f: a => a.timedPlayers ? a.playtime / a.timedPlayers : null, live: true },
+  dau:   { name: 'Players per day',       show: whole,  f: a => a.days && a.dau ? a.dau / a.days : null },
+  fresh: { name: 'New players',           show: whole,  f: a => a.dau ? a.new : null },
+  d1:    { name: 'Come back next day',    show: asPct,  f: a => a.due ? a.back / a.due : null },
+  visits:{ name: 'Visits per player a day', show: v => v.toFixed(2), f: a => a.dau ? a.sessions / a.dau : null },
+  made:  { name: 'Robux made',            show: whole,  f: a => a.dau || a.c ? money(a) : null },
+  conv:  { name: 'Players who buy, per day', show: v => (v * 100).toFixed(2) + '%', f: a => a.dau ? a.payers / a.dau : null },
+  arp:   { name: 'Robux per player a day', show: v => v.toFixed(2), f: a => a.dau ? money(a) / a.dau : null },
+};
+
+// ---------- the leaks list: plain numbers from the funnels, biggest share lost first ----------
+const HINTS = {
+  IntroStarted: 'They left while loading, or before the intro played. Check how long loading takes.',
+  CutsceneDone: 'They left during the intro. Try making it shorter or easier to skip.',
+  BossWord1: 'They never got the first boss word right. Try an easier first word or a clearer prompt.',
+  BossBeaten: 'They started the boss fight but did not finish it. Try fewer words or more time.',
+  TourDone: 'They left at the reward card. Check that it is obvious how to close it.',
+  FirstRoundJoined: 'They finished the intro but never got into a round. Check how long they wait for one.',
+  FirstWordSolved: 'They got into a round but never got a word right. Try easier words in a first round.',
+  FirstRoundFinished: 'They left during their first round.',
+  QuestClaimed: 'They finished a round but did not claim the quest. Check that the arrow to it is clear.',
+  CrateOpened: 'They claimed the quest but did not open the crate.',
+};
+const MIN = 20; // fewer players than this says nothing
+function leaks({ f, worst, lost }) {
+  const out = [], add = (part, base, title, text) => { if (base >= MIN && part > 0) out.push({ share: part / base, base, title, text }); };
+  const on = f.onboarding || {}, r = f.round || {}, d = f.duel || {}, v = f.visit || {};
+  if (worst > 0) add(lost, on.Joined || 0, `of new players are lost before “${ONB[worst][1]}”`, HINTS[ONB[worst][0]] || '');
+  add((v.under1m || 0) + (v['1to3m'] || 0), sum(v), 'of first visits end within 3 minutes', `${pct(v.under1m || 0, sum(v))} end within 1 minute. The steps new players drop off at show where.`);
+  add((r.Joined || 0) - (r.Typed || 0), r.Joined || 0, 'of round seats never type an answer', 'They sat in a round without trying. The prompt may be unclear, or they were away.');
+  add((r.Typed || 0) - (r.SolvedWord || 0), r.Typed || 0, 'of players who type in a round never get a word right', 'They tried and could not. Try easier prompts at the start of a round.');
+  add((d.Waiting || 0) - (d.Started || 0), d.Waiting || 0, 'of 1v1 tries never start', 'Nobody came, or they walked off while waiting.');
+  add((d.Started || 0) - (d.Finished || 0), d.Started || 0, 'of 1v1 games are not finished', 'They left the game in the middle of a 1v1.');
+  const modes = Object.entries(f.modes || {}).filter(([, m]) => (m.joined || 0) >= MIN), J = modes.reduce((a, [, m]) => a + m.joined, 0), Q = modes.reduce((a, [, m]) => a + (m.quit || 0), 0);
+  const bad = modes.sort((a, b) => (b[1].quit || 0) / b[1].joined - (a[1].quit || 0) / a[1].joined)[0];
+  if (bad && modes.length > 1) add(bad[1].quit || 0, bad[1].joined, `of ${bad[0]} players leave mid-round, the most of any mode`, `Across all modes it is ${pct(Q, J)}.`);
+  return out.sort((a, b) => b.share - a.share).slice(0, 6);
+}
+
+function renderFunnels(w) {
+  const x = funnelsFor(w.list), { f, worst, lost } = x, p = w.prev && !w.partial ? funnelsFor(w.prev).f : {}, on = f.onboarding || {};
+  $('fHead').textContent = worst > 0 && on.Joined ? `Where players drop off: ${pct(lost, on.Joined)} of new players are lost before “${ONB[worst][1]}”` : 'Where players drop off';
+  $('fNote').textContent = x.days && x.days < w.list.length ? `${w.label}. Only ${x.days} of these ${w.list.length} days ${x.days === 1 ? 'has' : 'have'} drop-off data.` : w.label + '.';
+  $('fOn').innerHTML = bars(ONB, on, on.Joined, worst, p.onboarding, p.onboarding?.Joined);
+  $('fRound').innerHTML = bars(RND, f.round, f.round?.Joined, -1, p.round, p.round?.Joined);
+  $('fDuel').innerHTML = bars(DUEL, f.duel, f.duel?.Waiting || f.duel?.Started, -1, p.duel, p.duel?.Waiting || p.duel?.Started);
+  $('fVisit').innerHTML = bars(VISIT, f.visit, sum(f.visit), -1, p.visit, sum(p.visit));
+  $('fGifts').innerHTML = bars(GIFTS, f.gifts, f.gifts?.m1, -1, p.gifts, p.gifts?.m1);
+  const modes = Object.entries(f.modes || {}).sort((a, b) => (b[1].joined || 0) - (a[1].joined || 0));
+  $('fModes').innerHTML = modes.length ? modes.map(([m, v]) => `<tr><td>${esc(m)}</td><td>${fmt(v.joined)}</td><td>${fmt(v.quit)}</td><td class="h">${pct(v.quit || 0, v.joined)}</td></tr>`).join('') : `<tr><td colspan="4">${NOFUN}</td></tr>`;
+  const list = leaks(x);
+  $('leaks').innerHTML = list.length ? list.map(l => `<li><b>${pct(l.share, 1)}</b><div><strong>${esc(l.title)}</strong><p>${esc(l.text)} From ${fmt(l.base)}${l.base < 100 ? ', a small sample, so treat it as a hint' : ''}.</p></div></li>`).join('')
+    : `<li style="display:block" class="empty">Not enough drop-off data for these dates yet (it needs at least ${MIN} players). Try All time.</li>`;
+}
+
+// ---------- render ----------
+function render() {
+  const t = now(), today = utcDay(t);
+  if (!demo && conn && ccuDay && today !== ccuDay) return connect();
+  const w = getSpan(), a = agg(w.list), before = w.prev ? agg(w.prev) : null;
+  const sales = Object.values(db.sales || {}).filter(s => s && (showTests || !s.test)).sort((x, y) => y.t - x.t);
+  const inSpan = sales.filter(s => { const d = utcDay(s.t); return d >= w.from && d <= w.to; }), real = inSpan.filter(s => !s.test);
+
+  // which days these numbers cover, and what they're compared with
+  const days = w.from === w.to ? nice(w.from) : `${nice(w.from < w.first ? w.first : w.from)} to ${nice(w.to)}`;
+  const versus = !w.prev ? '' : w.prev.length > 1 ? `the ${w.prev.length} days before` : w.partial ? 'yesterday' : 'the day before';
+  $('spanNote').textContent = (w.list.length ? `${days} (UTC).` : 'No data for these dates.')
+    + (w.list.length && w.list.length < w.wanted ? ` Tracking only started ${nice(w.first)}, so this is ${w.list.length} day${w.list.length > 1 ? 's' : ''}.` : '')
+    + (w.prev ? w.partial ? ' Today isn’t over, so compare with care.' : ` Compared with ${versus}.` : span.k === 'all' ? ' Includes today so far.' : ' No earlier days to compare with yet.');
+
+  // money + live
+  $('kMadeL').textContent = `Made: ${w.label.toLowerCase()} (${mode})`; $('kMade').textContent = fmt(money(a)) + ' R$';
+  $('kMadeSub').textContent = a.c ? `${fmt(a.c)} sale${a.c > 1 ? 's' : ''} · ${fmt(mode === 'net' ? a.g : a.n)} R$ ${mode === 'net' ? 'gross' : 'net'}` : 'No sales in these dates';
+  const servers = Object.values(db.live?.servers || {}).filter(s => t - s.t < 90), ccu = servers.reduce((x, s) => x + (s.p || 0), 0);
+  $('kCcu').textContent = fmt(ccu); $('kServers').textContent = servers.length ? `${servers.length} server${servers.length > 1 ? 's' : ''}` : '';
+  $('kHour').textContent = fmt(sales.filter(s => !s.test && t - s.t < 3600).reduce((x, s) => x + money(s), 0));
+  $('kAll').textContent = fmt(money(db.stats?.totals));
+
+  // the numbers, each against the days before
+  if (!METRICS[metric]) metric = 'sess';
+  for (const b of $('tiles').children) {
+    const k = b.dataset.m, m = METRICS[k], v = m.f(a), old = before && m.f(before), em = b.lastElementChild;
+    b.children[1].textContent = v == null ? '–' : m.show(v);
+    b.setAttribute('aria-pressed', k === metric);
+    em.className = '';
+    if (v == null) em.textContent = k === 'd1' ? 'needs a full day after' : 'no data';
+    else if (!old) em.textContent = ' ';
+    else if (w.partial) em.textContent = `${m.show(old)} ${versus}`;
+    else { const ch = Math.round((v / old - 1) * 100); em.textContent = ch ? `${ch > 0 ? '▲' : '▼'} ${Math.abs(ch)}% from ${m.show(old)}` : `same as before`; em.className = ch > 0 ? 'up' : ch < 0 ? 'down' : ''; }
+  }
+
+  // the picked number day by day (a single day is shown with the two weeks before it; long ranges go week by week)
+  const m = METRICS[metric], shown = tableDays(w).reverse(), weekly = shown.length > 92, groups = [];
+  for (let i = 0; i < shown.length; i += weekly ? 7 : 1) groups.push(shown.slice(i, i + (weekly ? 7 : 1)));
+  const pts = groups.map(g => { const x = agg(g); return { g, x, v: m.f(x) }; }), known = pts.filter(p => p.v != null);
+  const top = Math.max(...known.map(p => p.v), 0) || 1, best = known.reduce((x, p) => !x || p.v > x.v ? p : x, null);
+  $('tHead').textContent = `${m.name}, ${weekly ? 'week by week' : 'day by day'}`;
+  $('trend').innerHTML = pts.map(({ g, x, v }) => {
+    const name = (weekly ? 'Week of ' : '') + nice(g[0]), h = v == null ? 0 : v / top * 100, cls = g.at(-1) === today ? 'today' : w.wanted === 1 && g[0] !== w.from ? 'off' : '';
+    const tip = v == null ? 'no data' : m.show(v) + (metric === 'dau' ? ` · ${fmt(x.new)} new` : metric === 'sess' ? ` · ${fmt(x.sessions)} sessions` : metric === 'd1' ? ` of ${fmt(x.due)} new` : '');
+    const part = metric === 'dau' && x.dau ? Math.min(1, x.new / x.dau) : 0;
+    return `<div class="${metric === 'dau' && cls === 'today' ? '' : cls}" data-t="${esc(name)}: ${esc(tip)}">${v == null ? '' : part ? `<i style="height:${h * (1 - part)}%"></i><i class="b" style="height:${h * part}%"></i>` : `<i style="height:${h}%"></i>`}</div>`;
+  }).join('');
+  $('tA').textContent = shown.length ? nice(shown[0]) : ''; $('tB').textContent = shown.length ? shown.at(-1) === today ? 'today' : nice(shown.at(-1)) : '';
+  $('tLegend').style.display = metric === 'dau' ? '' : 'none';
+  $('tNote').textContent = !best ? 'No data for these dates yet.' : `Highest: ${m.show(best.v)} (${weekly ? 'week of ' : ''}${nice(best.g[0])}).`
+    + (shown.at(-1) === today ? ' Today isn’t finished' + (m.live ? ', and time only counts once a player leaves, so it reads low.' : '.') : '');
+
+  renderFunnels(w);
+
+  // best sellers + buyers. All time uses the running totals; other dates add up the loaded sales
+  const cut = Object.keys(db.sales || {}).length >= SALES_MAX && utcDay(Math.min(...Object.values(db.sales).map(s => s.t))) > w.from;
+  const sold = {}; for (const s of real) { const o = sold[s.item] ??= { g: 0, c: 0 }; o.g += s.gross || 0; o.c++; }
+  const list = Object.entries(span.k === 'all' ? db.stats?.items || {} : sold).sort((x, y) => (y[1].g || 0) - (x[1].g || 0)).slice(0, 10), tmax = Math.max(1, ...list.map(([, v]) => v.g || 0));
+  $('items').innerHTML = list.length ? list.map(([k, v]) => `<div><div>${esc(k)}<i style="width:${(v.g || 0) / tmax * 100}%"></i></div><span>${fmt(v.c)}× · ${fmt(mode === 'net' ? (v.g || 0) * .7 : v.g)} R$</span></div>`).join('') : '<p class="empty">Nothing sold in these dates.</p>';
+  $('iNote').textContent = cut ? `${span.k === 'all' ? 'Top buyers use' : 'These lists use'} your newest ${fmt(SALES_MAX)} sales only.` : '';
+  const who = {}; for (const s of real) { const o = who[s.uid ?? s.buyer] ??= { name: s.buyer, m: 0, c: 0 }; o.m += money(s); o.c++; }
+  const people = Object.values(who).sort((x, y) => y.m - x.m), again = people.filter(p => p.c > 1).length;
+  $('buyers').innerHTML = people.length ? `<p class="note" style="margin:0 0 4px">${fmt(people.length)} buyer${people.length > 1 ? 's' : ''}, ${pct(again, people.length)} bought more than once.</p>` + people.slice(0, 8).map(p => `<div><div>${esc(p.name)}</div><span>${fmt(p.c)}× · ${fmt(p.m)} R$</span></div>`).join('') : '<p class="empty">No buyers in these dates.</p>';
+
+  // players online through one day
+  const day = w.wanted === 1 ? w.from : today, slots = day === today ? db.ccu || {} : ccuPast[day] || {}, base = Math.floor(Date.parse(day + 'T00:00:00Z') / 1000 / 300);
+  const curveOf = (o, b) => Array.from({ length: 288 }, (_, i) => o[b + i] == null ? null : sum(o[b + i]));
+  const curve = curveOf(slots, base), cmax = Math.max(1, ...curve.map(v => v || 0));
+  $('kPeak').textContent = fmt(Math.max(ccu, ...curveOf(db.ccu || {}, Math.floor(Date.parse(today + 'T00:00:00Z') / 1000 / 300)).map(v => v || 0)));
+  $('cHead').textContent = curve.some(v => v != null) ? `Players online, ${day === today ? 'today' : nice(day)}: peak ${fmt(Math.max(...curve.map(v => v || 0)))}` : `Players online, ${day === today ? 'today' : nice(day)}: no data`;
+  $('ccu').innerHTML = curve.map((v, i) => `<div data-t="${String(Math.floor(i / 12)).padStart(2, '0')}:${String(i % 12 * 5).padStart(2, '0')} · ${v ?? '–'}"><i style="height:${(v || 0) / cmax * 100}%"></i></div>`).join('');
+
+  // retention
+  const coh = db.stats?.cohorts || {}, N = [1, 3, 7, 14, 30];
+  const todayN = Math.floor(t / 86400);
+  const dayN = d => Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
+  const avg = N.map(n => { let x = 0, b = 0; for (const [d, c] of Object.entries(coh)) if (dayN(d) + n < todayN && c.size) { x += c['d' + n] || 0; b += c.size; } return [n, x, b]; });
+  $('rKpis').innerHTML = avg.map(([n, x, b]) => `<div class="k"><small>Day ${n} retention</small><b>${pct(x, b)}</b><em>${b ? fmt(b) + ' players' : 'not enough days yet'}</em></div>`).join('');
+  $('rHead').textContent = avg[0][2] ? `Retention: ${pct(avg[0][1], avg[0][2])} of new players come back the next day` : 'Retention';
+  const rows = Object.entries(coh).filter(([, c]) => c.size).sort((x, b) => b[0] < x[0] ? -1 : 1).slice(0, 21);
+  $('cohorts').innerHTML = rows.length ? rows.map(([d, c]) => `<tr><td>${esc(d)}</td><td>${fmt(c.size)}</td>${N.map(n => {
+      const due = dayN(d) + n; if (due > todayN) return '<td></td>';
+      const v = (c['d' + n] || 0) / c.size;
+      return `<td class="h${due === todayN ? ' wip' : ''}" style="background:color-mix(in srgb,var(--em) ${Math.round(Math.min(1, v * 2) * 55)}%,transparent)">${pct(c['d' + n] || 0, c.size)}</td>`;
+    }).join('')}</tr>`).join('') : '<tr><td colspan="7" class="empty">The first cohort appears once new players join.</td></tr>';
+
+  // every day in numbers
+  const cols = ['dau', 'fresh', 'sess', 'time', 'visits', 'd1', 'made', 'conv', 'arp'];
+  $('dHead').innerHTML = '<th>Day</th>' + cols.map(k => `<th>${METRICS[k].name.replace(/ (per|a) day$|, per day$/, '')}</th>`).join('');
+  $('dRows').innerHTML = shown.slice().reverse().map(d => { const x = agg([d]); return `<tr><td>${d === today ? 'Today so far' : esc(d)}</td>${cols.map(k => { const v = METRICS[k].f(x); return `<td>${v == null ? '–' : METRICS[k].show(v)}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="${cols.length + 1}" class="empty">No data for these dates.</td></tr>`;
+
+  // feed
+  $('feed').innerHTML = inSpan.length ? inSpan.slice(0, 50).map(s => `<li class="${s._fresh ? 'new' : ''}">
+    <span class="amt">+${fmt(money(s))}</span>
+    <div><b>${esc(s.item)}</b>${s.test ? '<span class="tag">TEST</span>' : ''}${s.kind === 'pass' ? '<span class="tag">pass</span>' : s.kind === 'gift' ? '<span class="tag">gift</span>' : ''}${s.source === 'website' ? '<span class="tag">website</span>' : ''}<div class="who">${esc(s.buyer)} · ${fmt(s.gross)} R$ paid</div></div>
+    <span class="when" data-t="${+s.t}">${ago(s.t)}</span></li>`).join('') + (inSpan.length > 50 ? `<li class="empty" style="display:block">Showing the newest 50 of ${fmt(inSpan.length)}.</li>` : '') : '<li class="empty" style="display:block">No sales in these dates.</li>';
+  for (const s of sales) s._fresh = false;
+}
+
+// ---------- sample data for the preview ----------
+function makeDemo() {
+  const t = now(), items = [['2X COINS', 39, 'pass'], ['VIP', 79, 'pass'], ['LEGEND', 399, 'pass'], ['5 Hints', 19, 'product'], ['Skip', 9, 'product'], ['2,000 Coins', 49, 'product'], ['Royal Chest', 99, 'product'], ['Revive', 15, 'product']];
+  const names = ['blox_kid22', 'Ava', 'NoobMaster', 'pixelpanda', 'Zed', 'luna_xo'];
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const days = {}, cohorts = {}, itemsT = {}, funnels = {}, sold = {};
+  const sale = (it, at) => { const b = r(0, names.length * 12); return { t: at, item: it[0], kind: it[2], gross: it[1], net: Math.floor(it[1] * .7), uid: b, buyer: names[b % names.length] + (b >= names.length ? b : '') }; };
+  let G = 0, Nn = 0, C = 0;
+  for (let i = 44; i >= 0; i--) {
+    const d = utcDay(t - i * 86400), d0 = Date.parse(d + 'T00:00:00Z') / 1000, part = i === 0 ? (t % 86400) / 86400 : 1, grow = 1 + (44 - i) / 30;
+    const nw = Math.round(r(60, 110) * grow * part), dau = Math.round(nw + r(90, 160) * grow * part), c = Math.round(r(8, 20) * grow * part);
+    let g = 0; for (let k = 0; k < c; k++) { const it = items[r(0, items.length - 1)]; g += it[1]; itemsT[it[0]] ??= { g: 0, c: 0 }; itemsT[it[0]].g += it[1]; itemsT[it[0]].c++; sold['d' + i + '_' + k] = sale(it, d0 + Math.random() * 86400 * part); }
+    const sessions = Math.round(dau * 1.6);
+    days[d] = { g, n: Math.floor(g * .7), c, dau, new: nw, ret: dau - nw, sessions, playtime: sessions * r(600, 1100), payers: Math.round(c * .8) };
+    cohorts[d] = { size: nw }; [[1, .22], [3, .12], [7, .07], [14, .045], [30, .025]].forEach(([n, p]) => { if (i - n >= 0) cohorts[d]['d' + n] = Math.round(nw * p * (.8 + Math.random() * .4)); });
+    const steps = (list, rates, n) => Object.fromEntries(list.map(([k], j) => [k, Math.round(n * rates[j])]));
+    funnels[d] = { onboarding: steps(ONB, [1, .9, .7, .62, .55, .4, .37, .52, .45, .33, .3, .1, .01], nw), round: steps(RND, [1, .8, .65, .7], dau * 3), duel: steps(DUEL, [1, .8, .7, .4], dau), visit: steps(VISIT, [.3, .25, .15, .15, .1, .05], nw), modes: { Classic: { joined: dau * 2, quit: Math.round(dau * .4) }, Speed: { joined: dau, quit: Math.round(dau * .3) } } };
+    G += g; Nn += Math.floor(g * .7); C += c;
+  }
+  db.stats = { days, cohorts, funnels, items: itemsT, totals: { g: G, n: Nn, c: C } };
+  db.live = { servers: { a: { p: r(20, 34), t }, b: { p: r(10, 24), t }, c: { p: r(3, 12), t } } };
+  const base = Math.floor(Date.parse(utcDay(t) + 'T00:00:00Z') / 1000 / 300), nowSlot = Math.floor(t / 300);
+  db.ccu = {}; for (let s = base; s <= nowSlot; s++) { const h = (s - base) / 12; db.ccu[s] = { a: Math.round(28 + 22 * Math.sin((h - 9) / 24 * Math.PI * 2) + r(0, 6)) }; }
+  db.sales = sold;
+  for (const back of [1, 2]) { const p = ccuPast[utcDay(t - back * 86400)] = {}; for (let k = 0; k < 288; k++) p[base - back * 288 + k] = { a: Math.round(26 + 20 * Math.sin((k / 12 - 9) / 24 * Math.PI * 2) + r(0, 6)) }; }
+  clearInterval(makeDemo.iv);
+  makeDemo.iv = setInterval(() => { if (!demo) return clearInterval(makeDemo.iv); const it = items[r(0, items.length - 1)], s = { ...sale(it, now()), _fresh: true }; db.sales['x' + Date.now()] = s; const td = db.stats.days[utcDay(now())]; td.g += s.gross; td.n += s.net; td.c++; chaching(); render(); }, 9000);
+}
+
+// ---------- controls ----------
+function press(id, on) { $(id).setAttribute('aria-pressed', on); }
+$('bNet').onclick = () => { mode = 'net'; store.set('mode', mode); press('bNet', true); press('bGross', false); render(); };
+$('bGross').onclick = () => { mode = 'gross'; store.set('mode', mode); press('bNet', false); press('bGross', true); render(); };
+$('bSound').onclick = () => { sound = !sound; press('bSound', sound); chaching(); };
+$('bTests').onclick = () => { showTests = !showTests; store.set('tests', showTests); press('bTests', showTests); render(); };
+// opening the form leaves the live connection running; pressing Connection again goes back
+async function unlock(password) {
+  const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), sub = crypto.subtle;
+  const base = await sub.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await sub.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(VIEW.salt), iterations: VIEW.rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await sub.decrypt({ name: 'AES-GCM', iv: bytes(VIEW.iv) }, key, bytes(VIEW.box))));
+}
+$('viewForm').onsubmit = async e => {
+  e.preventDefault();
+  const note = $('passNote'), button = $('bView'), password = $('fPass').value.trim().toLowerCase();
+  if (!password) { note.textContent = 'Type the password first.'; return; }
+  button.disabled = true; note.textContent = 'Checking…';
+  try {
+    const open = await unlock(password);
+    conn = { ...open, view: true }; store.set('conn', conn); demo = false;
+    $('fPass').value = ''; note.textContent = ''; connect();
+  } catch { note.textContent = "That password didn't work. Check it, or ask the owner for the newest one."; }
+  button.disabled = false;
+};
+$('bSetup').onclick = () => { const open = $('setup').style.display !== 'block'; if (!open && !demo && !(conn?.url && conn?.key)) return; if (open) { $('fUrl').value = conn?.view ? '' : conn?.url || ''; $('fKey').value = conn?.view ? '' : conn?.key || ''; } showApp(!open); };
+$('bDemo').onclick = () => { demo = true; connect(); };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const url = $('fUrl').value.trim().replace(/\/+$/, ''), key = $('fKey').value.trim();
+  if (!/^https:\/\/[\w.-]+$/.test(url) || !key) { fail('Enter the https:// database URL and the secret'); return; }
+  conn = { url, key }; store.set('conn', conn); demo = false; connect();
+};
+const spanButtons = document.querySelectorAll('[data-span]');
+function pressSpan() { spanButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.span === span.k)); $('dates').classList.toggle('on', span.k === 'custom'); }
+function setSpan(v) { span = v; store.set('span', span); pressSpan(); render(); }
+spanButtons.forEach(b => b.onclick = () => {
+  if (b.dataset.span !== 'custom') return setSpan({ k: b.dataset.span });
+  const w = getSpan(); $('dFrom').value = w.from; $('dTo').value = w.to; setSpan({ k: 'custom', from: w.from, to: w.to });
+});
+for (const id of ['dFrom', 'dTo']) $(id).onchange = () => { let a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; setSpan({ k: 'custom', from: a, to: b }); };
+if (span.k === 'custom') { $('dFrom').value = span.from; $('dTo').value = span.to; }
+pressSpan();
+$('tiles').innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}"><small>${m.name}</small><b></b><em></em></button>`).join('');
+for (const b of $('tiles').children) b.onclick = () => { metric = b.dataset.m; store.set('metric', metric); render(); };
+$('bCsv').onclick = () => {
+  const rows = [['date', 'players', 'new', 'returning', 'sessions', 'playtime_seconds', 'avg_session_seconds', 'day1_retention', 'sales', 'robux_gross', 'robux_net', 'payers']];
+  for (const d of tableDays(getSpan())) { const a = agg([d]), r1 = METRICS.d1.f(a); rows.push([d, a.dau, a.new, a.ret, a.sessions, a.playtime, Math.round(METRICS.sess.f(a) ?? 0) || '', r1 == null ? '' : r1.toFixed(4), a.c, a.g, a.n, a.payers]); }
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+  link.download = `game-stats-${rows.at(-1)[0]}-to-${rows[1]?.[0] ?? 'none'}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+press('bNet', mode === 'net'); press('bGross', mode === 'gross'); press('bTests', showTests);
+setInterval(() => { for (const el of document.querySelectorAll('.when')) el.textContent = ago(+el.dataset.t); if (!$('app').hidden) render(); }, 20000);
+if (location.hash === '#demo') demo = true;
+connect();
+}
+</script>
+</body>
+</html>
