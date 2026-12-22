@@ -7,211 +7,251 @@
 <meta name="referrer" content="no-referrer">
 <title>Live ops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eafff5);--mute:light-dark(#5b6560,#8fb3a3);--em:#00a86b;--emk:light-dark(#00a86b,#0a3d29);--pink:light-dark(#ffd6e0,#3a1823);--pk:light-dark(#e0517a,#ff8fb0);--line:light-dark(#e6ebe8,#123326)}
+:root{color-scheme:light;--desk:light-dark(#e6dacd,#0f0d0b);--app:light-dark(#fff,#191613);--card:light-dark(#fafafa,#211d19);--raise:light-dark(#fff,#2b2621);--ink:light-dark(#141210,#f6f1ec);--mute:light-dark(#66605a,#b1a79d);--line:light-dark(#e9e5e1,#38322c);
+--o1:light-dark(#ff8200,#ff8f1f);--o2:light-dark(#ffb163,#c96f17);--o3:light-dark(#ffcf9e,#8f5217);--o4:light-dark(#ffe0c2,#633d18);--o5:light-dark(#ffead6,#46301a);--on:#241200;--wash:light-dark(#ffead6,#3a2816);
+--good:light-dark(#0b7a4b,#4fd39a);--bad:light-dark(#c01f3f,#ff8a9d);--goodw:light-dark(#dff6ea,#163526);--badw:light-dark(#ffe3e8,#421c24)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0}
-h1{font-size:20px;margin:0;font-weight:800}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c33;margin-right:8px;vertical-align:1px}
-.dot.on{background:var(--em);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #00a86b88}70%,100%{box-shadow:0 0 0 10px #00a86b00}}
-.ctrl{display:flex;gap:8px;flex-wrap:wrap}
-button,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
-button{cursor:pointer;font-weight:600}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border-radius:18px;overflow:hidden}
-.big{background:var(--emk);color:#fff;padding:28px}
-.big small{font-size:15px;opacity:.85}
-.big b{display:block;font-size:clamp(48px,9vw,96px);line-height:1.02;font-weight:800;letter-spacing:-.02em}
-.big .sub{margin-top:8px;font-size:17px}
-.side{background:var(--pink);padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center}
-.k small{display:block;color:var(--mute);font-size:14px}
-.k b{font-size:28px;font-weight:800;line-height:1.1}
-.k em{font-style:normal;font-size:14px;color:var(--mute);margin-left:6px}
-section{margin-top:32px}
-h2{font-size:22px;margin:0 0 12px;line-height:1.15}
-h3{font-size:16px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.kpis .k{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1.5px solid var(--line)}
-.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
-.bars>div>i{display:block;background:var(--em);border-radius:3px 3px 0 0;min-height:1px}
-.bars>div>i.b{background:var(--pk);border-radius:0}
-.bars>div.today>i{background:var(--ink)}
-.bars>div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:3px 7px;border-radius:6px;white-space:nowrap;margin-bottom:4px;z-index:2}
-.bars.thin{gap:1px;height:120px}.bars.thin>div>i{border-radius:1px}
-.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
-.legend{font-size:14px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:0}
-.items>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:7px 0;border-bottom:1px solid var(--line)}
-.items i{display:block;height:5px;background:var(--em);border-radius:3px;margin-top:4px}
-.items span{color:var(--mute);font-size:14px}
+body{margin:0;background:var(--desk);color:var(--ink);font:500 15px/1.45 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--o1);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+#shell{max-width:1680px;margin:24px auto;background:var(--app);border-radius:18px;display:grid;grid-template-columns:212px minmax(0,1fr);min-height:calc(100vh - 48px)}
+nav{background:var(--card);border-radius:18px 0 0 18px;padding:26px 16px}
+.brand{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;white-space:nowrap;padding:0 10px 22px}
+
+nav .in{position:sticky;top:20px}
+nav button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-radius:9px;padding:11px 14px;color:var(--mute);font-weight:600;text-align:start;margin-bottom:2px}
+nav button:hover{background:var(--wash);color:var(--ink)}
+nav button[aria-current=page]{background:var(--o1);color:var(--on)}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav .brand svg{width:24px;height:24px;fill:var(--o1);stroke:none}
+nav hr{border:0;border-top:1px solid var(--line);margin:14px 4px}
+main{padding:22px 28px 48px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:17px;font-weight:600;line-height:1.3}
+h3{font-size:14px;font-weight:600}
+.live{display:inline-flex;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--good)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn,select,input{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--raise);padding:0 12px;font-weight:600}
+input{font-weight:500}
+.btn[aria-pressed=true],.btn.on{background:var(--o1);border-color:var(--o1);color:var(--on)}
+.btn:hover{border-color:var(--o1)}
+#bar{position:sticky;top:0;z-index:6;background:var(--app);padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+#dates{display:none}#dates.on{display:flex}
+#note{color:var(--mute);font-size:13.5px;margin-top:8px}
+#filters{margin-top:8px;gap:6px}#bar .btn{min-height:34px;font-size:14px;padding:0 10px}
+@media(max-height:860px){#bar{position:static}}
+#pop{position:absolute;z-index:20;width:290px;background:var(--raise);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:10px;display:none}
+#pop .list{max-height:300px;overflow:auto;margin-top:6px}
+#pop input[type=search]{width:100%}
+#pop label{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 6px;border-radius:7px;cursor:pointer}
+#pop label:hover{background:var(--wash)}
+#pop input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--o1);margin:0}
+#pop span:last-child{color:var(--mute);font-size:13px}
+.g{display:grid;gap:18px;margin-bottom:18px;align-items:stretch}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.c121{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+.card{background:var(--card);border-radius:12px;padding:18px}
+.card>.top{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:13.5px;font-weight:500}
+.card>p.sub{margin-top:10px}
+.kpi{text-align:start;border:1.5px solid transparent;display:block;width:100%}
+.kpi:is(button):hover{border-color:var(--o3)}
+.kpi[aria-pressed=true]{background:var(--wash);border-color:var(--o3)}
+.kpi small{display:block;color:var(--mute);font-size:14px}
+.kpi b{display:block;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin-top:8px}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 6px}
+.up{color:var(--good);background:var(--goodw)}.down{color:var(--bad);background:var(--badw)}.flat{color:var(--mute);background:var(--wash)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}.lg i.sq{width:9px;height:9px;vertical-align:0}
+svg.ch{display:block;width:100%;overflow:visible}
+svg text{fill:var(--mute);font:500 12px Manrope,system-ui,sans-serif}
+.hit .on{opacity:0}.hit:hover .on,.hit:focus .on{opacity:1}.hit:focus{outline:none}
+.hb>div{padding:7px 0}
+.hb .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hb .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .l b{font-weight:600;white-space:nowrap}
+.hb .t{height:8px;background:var(--o5);border-radius:3px;margin-top:5px}.hb .t i{display:block;height:100%;background:var(--o1);border-radius:3px 4px 4px 3px}
+.hb .thin{opacity:.5}
+.lgd>div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;padding:6px 0;font-size:14px}.lgd i{width:9px;height:9px;border-radius:2px;margin-top:6px}.lgd b{font-weight:600}.lgd span{color:var(--mute)}
+.seg{display:flex;gap:2px;height:28px;margin-bottom:10px}.seg i{border-radius:4px;min-width:2px}
+.steps{display:flex;overflow-x:auto;padding-bottom:4px}
+.steps button{flex:1 0 92px;border:0;border-inline-start:1px solid var(--line);background:none;padding:0;text-align:start;display:flex;flex-direction:column}
+.steps button:first-child{border:0}
+.steps .h{padding:2px 8px 10px;flex:1}
+.steps small{display:block;color:var(--mute);font-size:13px;min-height:38px;line-height:1.35}
+.steps b{display:block;font-size:19px;font-weight:700}
+.steps .b{height:150px;display:flex;align-items:end;padding-inline-end:2px}.steps .b i{display:block;width:100%;background:var(--o3);border-radius:8px 8px 0 0;min-height:2px}
+.steps button:hover .b i{background:var(--o2)}
+.steps button[aria-pressed=true]{background:var(--wash)}
+.steps .worst .b i,.steps button[aria-pressed=true] .b i{background:var(--o1)}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{font-size:14px;color:var(--mute);font-weight:600}
-td.h{font-weight:600}
-td.wip{font-style:italic;opacity:.7}
+th{color:var(--mute);font-weight:600;font-size:13px}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit}th button:hover{color:var(--ink)}
+tr.thin td{opacity:.55}
+tr.pick{cursor:pointer}tr.pick:hover td,tr.sel td{background:var(--wash)}
+td.w,th.w{text-align:left}
+.heat{display:grid;grid-template-columns:38px repeat(24,minmax(12px,1fr));gap:2px;font-size:12px;color:var(--mute);min-width:520px}
+.heat i{height:22px;border-radius:3px;background:var(--o5)}
 #feed{list-style:none;margin:0;padding:0}
-#feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
-#feed li.new{animation:flash 2.4s ease-out}
-@keyframes flash{0%{background:#00a86b55}100%{background:transparent}}
-.amt{font-weight:800;font-size:20px;color:var(--em);white-space:nowrap}
-.who,.when{color:var(--mute);font-size:14px}.when{text-align:end;white-space:nowrap}
-.tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--pink)}
-.fn>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
-.fn .t{height:16px;background:var(--line);border-radius:3px;overflow:hidden}.fn .t i{display:block;height:100%;background:var(--em)}
-.fn .worst .t i{background:var(--pk)}.fn .worst{font-weight:600}
-.fn span:last-child{text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
-.fn+h3,.fn+.note+h3{margin-top:24px}
-.empty{color:var(--mute);padding:16px 0}
-#setup{max-width:600px;margin:32px auto;display:none}
-#setup p,#setup li{color:var(--mute)}
-#setup form{display:grid;gap:10px}
-#setup label{font-weight:600;font-size:15px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.note{color:var(--mute);font-size:14px;margin-top:24px}
-.demo{background:var(--pink);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px;display:none}
-#span{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1.5px solid var(--line);margin-bottom:16px}
-#dates{display:none;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#dates.on{display:flex}
-#spanNote{color:var(--mute);font-size:14px;margin:6px 0 0}
-#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
-#tiles button{text-align:start;padding:12px 14px;border-radius:14px;font-weight:400;line-height:1.35}
-#tiles small,#tiles em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
-#tiles b{display:block;font-size:26px;font-weight:800;line-height:1.2}
-#tiles button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-#tiles em.up{color:light-dark(#007a4d,#3ddc97)}#tiles em.down{color:light-dark(#b3264f,#ff8fb0)}
-.bars>div.off>i{opacity:.35}
-.bars>div:nth-child(-n+4):hover::after{left:0;transform:none}
-.bars>div:nth-last-child(-n+4):hover::after{left:auto;right:0;transform:none}
-#leaks{list-style:none;margin:0;padding:0}
-#leaks li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
-#leaks li>b{font-size:26px;font-weight:800;line-height:1.2}
-#leaks p{margin:2px 0 0;color:var(--mute);font-size:15px}
-.fn small{color:var(--mute);font-size:13px}
-.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2{margin:0}
-@media(max-width:760px){.hero,.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#span .ctrl{flex-wrap:nowrap;overflow-x:auto}#span .ctrl button{flex:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#feed li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#feed li.new{animation:fl 2.4s ease-out}@keyframes fl{0%{background:var(--o3)}}
+#feed .amt{font-weight:700;font-size:17px}
+.leaks{list-style:none;margin:0;padding:0}.leaks li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.leaks b{font-size:20px;font-weight:700}
+.empty{color:var(--mute);padding:14px 0;font-size:14px}
+.demo{background:var(--wash);border-radius:9px;padding:9px 14px;margin-bottom:12px;display:none}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--app);font-size:13px;padding:6px 10px;border-radius:7px;white-space:pre-line;display:none;max-width:280px}
+#setup{max-width:560px;margin:40px auto;display:none}#setup form{display:grid;gap:10px;margin:14px 0 22px}#setup p{color:var(--mute)}#setup label{font-weight:600}
+.page{display:none}.page.on{display:block}
+#app.busy .page{opacity:.55;transition:opacity .2s}
+@media(max-width:1150px){.c4,.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.c21,.c121{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){#shell{grid-template-columns:minmax(0,1fr);margin:0;border-radius:0}nav{border-radius:0;padding:12px}nav .in{position:static;display:flex;overflow-x:auto;gap:4px}nav hr,.brand{display:none}nav button{width:auto;flex:none;margin:0}main{padding:16px 14px 40px}#bar{position:static}.btn,select,input{min-height:44px}#presets{flex-wrap:nowrap;overflow-x:auto}#presets .btn{flex:none}}
+@media(max-width:620px){.c2,.c3,.c4{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="shell">
+<nav aria-label="Pages"><div class="in" id="nav"></div></nav>
 <main>
 <header>
-  <h1><span class="dot" id="dot"></span><span id="status">Connecting…</span></h1>
-  <div class="ctrl">
-    <button id="bNet" aria-pressed="true">Net (your 70%)</button>
-    <button id="bGross" aria-pressed="false">Gross</button>
-    <button id="bSound" aria-pressed="false">Cha-ching sound</button>
-    <button id="bTests" aria-pressed="false">Show Studio tests</button>
-    <button id="bSetup">Connection</button>
-  </div>
+  <h1 id="title">Overview</h1>
+  <div class="row"><span class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span></span>
+    <button class="btn" id="bMode"></button><button class="btn" id="bSound" aria-pressed="false">Sale sound</button><button class="btn" id="bDark" aria-pressed="false">Dark</button><button class="btn" id="bSetup">Connection</button></div>
 </header>
 
 <div id="setup">
-  <h1>Enter the password</h1>
+  <h2>Enter the password</h2>
   <p>It shows the numbers and can't change anything. This browser remembers it.</p>
-  <form id="viewForm">
-    <label for="fPass">Password</label>
-    <input id="fPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
-    <p id="passNote" role="alert"></p>
-    <div class="row"><button type="submit" id="bView">Open the dashboard</button></div>
-  </form>
-  <details>
-  <summary>Owner: connect with the database secret</summary>
-  <p>Paste the same two values you put in <code>ServerStorage.Modules.LiveOpsSecrets</code>. They stay in this browser only.</p>
-  <form id="form">
-    <label for="fUrl">Database URL</label>
-    <input id="fUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
-    <label for="fKey">Database secret</label>
-    <input id="fKey" type="password" autocomplete="off" spellcheck="false">
-    <div class="row"><button type="submit">Connect</button><button type="button" id="bDemo">Preview with sample data</button></div>
-  </form>
-  </details>
+  <form id="viewForm"><label for="fPass">Password</label><input id="fPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><p id="passNote" role="alert"></p><div class="row"><button class="btn on" type="submit" id="bView">Open the dashboard</button></div></form>
+  <details><summary>Owner: connect with the database secret</summary>
+  <p>Paste the same two values you put in <code>ServerStorage.Modules.LiveOpsSecrets</code>. They stay in this browser only. This also opens player lookup and who is on each server.</p>
+  <form id="form"><label for="fUrl">Database URL</label><input id="fUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false"><label for="fKey">Database secret</label><input id="fKey" type="password" autocomplete="off" spellcheck="false">
+  <div class="row"><button class="btn on" type="submit">Connect</button><button class="btn" type="button" id="bDemo">Preview with sample data</button></div></form></details>
 </div>
 
 <div id="app">
-  <div class="demo" id="demoNote">Sample data. Press Connection to hook up your real database.</div>
-  <div id="span">
-    <div class="ctrl" role="group" aria-label="Dates to show">
-      <button data-span="today">Today</button><button data-span="yesterday">Yesterday</button><button data-span="7">Last 7 days</button><button data-span="30">Last 30 days</button><button data-span="all">All time</button><button data-span="custom">Pick dates</button>
-    </div>
-    <div id="dates"><label for="dFrom">From</label><input type="date" id="dFrom"><label for="dTo">to</label><input type="date" id="dTo"></div>
-    <p id="spanNote"></p>
+  <div class="demo" id="demoNote">Sample data, not your game. Press Connection to see the real numbers.</div>
+  <div id="bar">
+    <div class="row" id="presets" role="group" aria-label="Dates"></div>
+    <div class="row" id="dates" style="margin-top:8px"><label for="dFrom">From</label><input type="date" id="dFrom"><label for="dTo">to</label><input type="date" id="dTo"></div>
+    <div class="row" id="filters" role="group" aria-label="Filters"></div>
+    <p id="note" aria-live="polite"></p>
   </div>
 
-  <div class="hero">
-    <div class="big"><small id="kMadeL"></small><b id="kMade">0</b><div class="sub" id="kMadeSub"></div></div>
-    <div class="side">
-      <div class="k"><small>Playing now</small><b id="kCcu">0</b><em id="kServers"></em></div>
-      <div class="k"><small>Peak today</small><b id="kPeak">0</b></div>
-      <div class="k"><small>R$ in the last hour</small><b id="kHour">0</b></div>
-      <div class="k"><small>R$ all time (tracked)</small><b id="kAll">0</b></div>
+  <div class="page" id="p-overview">
+    <div class="g c4" id="kpis"></div>
+    <div class="g c21">
+      <div class="card"><div class="top"><h2 id="tHead"></h2><span class="sub" id="tNote"></span></div><div id="trend"></div></div>
+      <div class="card"><div class="top"><h2>Robux goal this month</h2><button class="btn" id="bGoal">Change goal</button></div><div id="goal"></div></div>
+    </div>
+    <div class="g c121">
+      <div class="card"><div class="top"><h2>Top countries</h2></div><div class="hb" id="oCountry"></div></div>
+      <div class="card"><div class="top"><h2>New players, step by step</h2><button class="btn" data-go="dropoff">See every step</button></div><div class="steps" id="oSteps"></div></div>
+      <div class="card"><div class="top"><h2>How players arrive</h2></div><div id="oFrom"></div></div>
+    </div>
+    <div class="g c2">
+      <div class="card"><div class="top"><h2>Biggest leaks to fix</h2></div><ul class="leaks" id="leaks"></ul></div>
+      <div class="card"><div class="top"><h2>Devices</h2></div><div id="oDevice"></div></div>
+    </div>
+    <div class="card"><div class="top"><h2>Every day in numbers</h2><button class="btn" data-csv="daysT">Download CSV</button></div><div class="scroll"><table id="daysT"></table></div></div>
+  </div>
+
+  <div class="page" id="p-dropoff">
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2 id="fHead"></h2></div><div class="steps" id="fSteps"></div><p class="sub" style="margin-top:10px">Press a step to see who stopped there. The % is the share of all new players who reached it. Steps can be skipped, so a later one can be higher.</p></div></div>
+    <div class="g c2">
+      <div class="card" id="fDetail"></div>
+      <div class="card"><div class="top"><h2>How long players stay</h2></div><div id="fCurve"></div><p class="sub">Share of players still in the game after each minute.</p></div>
+    </div>
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Compare drop-off between groups</h2><label class="row sub">Split by <select id="fSplit"></select></label></div><div class="scroll"><table id="fSplitT"></table></div><p class="sub" style="margin-top:10px">Share of new players in each group who reached the step. Faded = fewer than 30 players, so treat it as a hint.</p></div></div>
+    <div class="g c3">
+      <div class="card"><div class="top"><h2>Where players are when they leave</h2></div><div class="hb" id="fWhere"></div></div>
+      <div class="card"><div class="top"><h2>The last thing they did</h2></div><div class="hb" id="fLast"></div></div>
+      <div class="card"><div class="top"><h2>How long the first visit lasts</h2></div><div class="hb" id="fVisit"></div></div>
+    </div>
+    <div class="g c3">
+      <div class="card"><div class="top"><h2>Every round</h2></div><div class="hb" id="fRound"></div></div>
+      <div class="card"><div class="top"><h2>1v1</h2></div><div class="hb" id="fDuel"></div></div>
+      <div class="card"><div class="top"><h2>Buying with Robux</h2></div><div class="hb" id="fBuy"></div></div>
+    </div>
+    <div class="card"><div class="top"><h2>Playtime gifts claimed</h2></div><div class="hb" id="fGifts"></div></div>
+  </div>
+
+  <div class="page" id="p-players">
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Players by group</h2><span class="row"><label class="row sub">Group by <select id="pSplit"></select></label><button class="btn" data-csv="pT">Download CSV</button></span></div><div class="scroll"><table id="pT"></table></div></div></div>
+    <div class="g c2">
+      <div class="card"><div class="top"><h2>How long visits last</h2></div><div class="hb" id="pLen"></div></div>
+      <div class="card"><div class="top"><h2>Rounds played before this visit</h2></div><div class="hb" id="pExp"></div></div>
+    </div>
+    <div class="card"><div class="top"><h2>When players join (UTC)</h2></div><div class="scroll"><div class="heat" id="pHeat"></div></div></div>
+  </div>
+
+  <div class="page" id="p-retention">
+    <div class="g c4" id="rKpis"></div>
+    <div class="card g"><div><h2 style="margin-bottom:10px">Share of new players who come back, by day</h2><div id="rCurve"></div></div></div>
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Compare groups</h2><label class="row sub">Split by <select id="rSplit"></select></label></div><div class="scroll"><table id="rSplitT"></table></div></div></div>
+    <div class="card"><div class="top"><h2>By the day they first played</h2><button class="btn" data-csv="cohT">Download CSV</button></div><div class="scroll"><table id="cohT"></table></div><p class="sub" id="rNote"></p></div>
+  </div>
+
+  <div class="page" id="p-money">
+    <div class="g c4" id="mKpis"></div>
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Items: seen, bought, earned</h2><button class="btn" data-csv="itemT">Download CSV</button></div><div class="scroll"><table id="itemT"></table></div><p class="sub" style="margin-top:10px">Opened = the Robux window came up. Low “bought” with many opens means people want it but not at that price or moment.</p></div></div>
+    <div class="g c2">
+      <div class="card"><div class="top"><h2>Best sellers</h2></div><div class="hb" id="mSold"></div><p class="sub" id="iNote"></p></div>
+      <div class="card"><div class="top"><h2>Top buyers</h2></div><div class="hb" id="mBuyers"></div></div>
+    </div>
+    <div class="card"><div class="top"><h2>Newest sales, live</h2><button class="btn" id="bTests" aria-pressed="false">Show Studio tests</button></div><ul id="feed"></ul></div>
+  </div>
+
+  <div class="page" id="p-rounds">
+    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Game modes compared</h2><button class="btn" data-csv="modeT">Download CSV</button></div><div class="scroll"><table id="modeT"></table></div><p class="sub" style="margin-top:10px">Seats = times a player sat down in a round of that mode.</p></div></div>
+    <div class="g c3">
+      <div class="card"><div class="top"><h2>1v1 results</h2></div><div class="hb" id="gDuel"></div></div>
+      <div class="card"><div class="top"><h2>Wait for the first round</h2></div><div class="hb" id="gWait"></div></div>
+      <div class="card"><div class="top"><h2>Other events</h2></div><div class="hb" id="gEv"></div></div>
     </div>
   </div>
 
-  <section>
-    <h2>How the game is doing</h2>
-    <p class="note" style="margin:0 0 12px">Press a number to see it day by day.</p>
-    <div id="tiles"></div>
-    <h3 id="tHead"></h3>
-    <div class="bars" id="trend"></div><div class="axis"><span id="tA"></span><span id="tB"></span></div>
-    <div class="legend" id="tLegend"><i style="background:var(--em)"></i>returning<i style="background:var(--pk)"></i>new</div>
-    <p class="note" id="tNote" style="margin-top:8px"></p>
-  </section>
-
-  <section>
-    <h2>Biggest leaks to fix</h2>
-    <ul id="leaks"></ul>
-  </section>
-
-  <section>
-    <h2 id="fHead">Where players drop off</h2>
-    <p class="note" id="fNote" style="margin:0 0 12px"></p>
-    <div class="grid">
-      <div><h3>New players: first join to first round</h3><div class="fn" id="fOn"></div>
-        <p class="note">% = share of new players who reached the step. Quest and crate can be skipped, so a later step can be higher. Pink = the biggest loss on the way.</p></div>
-      <div><h3>How long new players stay the first time</h3><div class="fn" id="fVisit"></div>
-        <h3>Playtime gifts claimed</h3><div class="fn" id="fGifts"></div>
-        <h3>Every round</h3><div class="fn" id="fRound"></div>
-        <h3>1v1</h3><div class="fn" id="fDuel"></div></div>
+  <div class="page" id="p-economy">
+    <div class="g c4" id="eKpis"></div>
+    <div class="g c3">
+      <div class="card"><div class="top"><h2>Where coins come from</h2></div><div class="hb" id="eIn"></div></div>
+      <div class="card"><div class="top"><h2>What coins are spent on</h2></div><div class="hb" id="eOut"></div></div>
+      <div class="card"><div class="top"><h2>Coins in hand when leaving</h2></div><div class="hb" id="eBal"></div></div>
     </div>
-    <h3 style="margin-top:24px">Left mid-round, by mode</h3>
-    <div class="scroll"><table><thead><tr><th>Mode</th><th>Seats played</th><th>Left mid-round</th><th>Share</th></tr></thead><tbody id="fModes"></tbody></table></div>
-  </section>
-
-  <section>
-    <h2 id="rHead">Retention</h2>
-    <div class="kpis" id="rKpis"></div>
-    <div class="scroll"><table><thead><tr><th>First played</th><th>New</th><th>Day 1</th><th>Day 3</th><th>Day 7</th><th>Day 14</th><th>Day 30</th></tr></thead><tbody id="cohorts"></tbody></table></div>
-    <p class="note">Always all tracked days, whatever dates you pick. Day N = share of that day's new players who came back exactly N days later. Italic = that day isn't over yet.</p>
-  </section>
-
-  <div class="grid">
-    <section><h2>Best sellers</h2><div class="items" id="items"></div><p class="note" id="iNote" style="margin-top:8px"></p></section>
-    <section><h2>Top buyers</h2><div class="items" id="buyers"></div></section>
   </div>
 
-  <section>
-    <h2 id="cHead">Players online</h2>
-    <div class="bars thin" id="ccu"></div><div class="axis"><span>00:00</span><span>12:00</span><span>24:00</span></div>
-    <p class="note" style="margin-top:8px">5-minute steps, UTC. The game only keeps the last 3 days of this.</p>
-  </section>
+  <div class="page" id="p-explore">
+    <div class="card g"><div><div class="row" style="margin-bottom:14px"><label class="row sub">Show <select id="xM"></select></label><label class="row sub">by <select id="xA"></select></label><label class="row sub">and <select id="xB"></select></label><button class="btn" data-csv="xT">Download this table</button><button class="btn" id="bRaw">Download every visit</button></div><h2 id="xHead" style="margin-bottom:10px"></h2><div class="hb" id="xBars"></div></div></div>
+    <div class="card"><div class="scroll"><table id="xT"></table></div><p class="sub">Faded = fewer than 30 visits, so treat it as a hint.</p></div>
+  </div>
 
-  <section>
-    <div class="head"><h2>Every day in numbers</h2><button id="bCsv">Download for a spreadsheet</button></div>
-    <div class="scroll"><table><thead><tr id="dHead"></tr></thead><tbody id="dRows"></tbody></table></div>
-  </section>
+  <div class="page" id="p-servers">
+    <div class="g c4" id="sKpis"></div>
+    <div class="card g"><div><h2 style="margin-bottom:12px">Open servers</h2><div class="scroll"><table id="sT"></table></div><p class="sub" style="margin-top:10px">Updates every 30 seconds. Press a server to see who is on it.</p></div></div>
+    <div class="card g" id="sWho"></div>
+    <div class="card"><h2 id="cHead" style="margin-bottom:12px"></h2><div id="ccu"></div><p class="sub">5-minute steps, UTC. Kept for 3 days.</p></div>
+  </div>
 
-  <section><h2>Sales</h2><ul id="feed"></ul></section>
-  <p class="note">R$ = Robux. Net is the 70% Roblox pays you for products and passes. Days are UTC. Premium Payouts, private servers and avatar item sales aren't visible to game servers, so they're not in these numbers.</p>
+  <div class="page" id="p-player">
+    <div class="card g"><div><h2 style="margin-bottom:10px">Find a player</h2><form class="row" id="pForm"><input id="pQ" placeholder="Username or user ID" aria-label="Username or user ID" autocomplete="off" spellcheck="false" style="flex:1 1 220px"><button class="btn on" type="submit">Look up</button></form><p class="sub" id="pMsg" role="status" style="margin-top:8px"></p></div></div>
+    <div id="pOut"></div>
+    <div class="card"><div class="top"><h2 id="pDayH">Who played</h2></div><div class="scroll"><table id="pDay"></table></div></div>
+  </div>
+
+  <div class="page" id="p-roblox"><div id="rbx"></div></div>
 </div>
-
+</main>
+</div>
+<div id="pop"></div><div id="tip" role="tooltip"></div>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -223,8 +263,8 @@ const store = {
 const VIEW = {"rounds":600000,"salt":"Ut6KMJ/YbyTwMcTga4fIpQ==","iv":"y/aT8ZB7EkovrZ3Y","box":"bPcwuyBz+sjd4/cGSUaL/iB2ZopLoNszbGEJq5M/l3o+LoEdFw7+LHOVvGdub7vkwLNo+SwRodLiL1V/7qhFlpoxc0YY2th+dbr/1sE19YGnDM6w/v3Fft5EyE2S3GjuJRhm15/MmFOd05Tvub7xGFOylhzSvxjz60HVgOkFC5gdJySi4ZzJ9uTb1O/LibDjfwmSfc24MiKbd2xhQY1nlZ+zUdmwf9Ig9tFsV2LlCJpF7JJ4oW+OFRXl7NbHhfyaRwcO4Tm1KcMSVaSEKP01+p9D8R0ETMZZZV6cqFgK0qjq8eS1n2PnohutemV1gNyt3wk8XiMjAywtXNzWV/BaVJai7XKqVYAoJkWYhZT5+WNeO65AMZKmc6veqHc="};
 let conn = store.get('conn', null);            // {url, key, view?}
 let mode = store.get('mode', 'net'), showTests = store.get('tests', false), sound = false, demo = false;
-let span = store.get('span', { k: 'all' }), metric = store.get('metric', 'sess');
-let db = { sales: {}, stats: {}, live: {}, ccu: {} };
+let span = store.get('span', { k: '30' }), metric = store.get('metric', 'made'), page = 'overview', step = null, serverPick = null;
+let db = { sales: {}, stats: {}, live: {}, ccu: {}, visits: {} };
 let ccuPast = {};                              // finished days' player curves: day -> slots
 const SALES_MAX = 2000;                        // newest sales loaded (item and buyer lists come from these)
 let streams = [], ready = new Set(), seenSales = new Set(), ccuDay = '';
@@ -237,9 +277,15 @@ const utcDay = t => new Date(t * 1000).toISOString().slice(0, 10);
 const ago = t => { const s = now() - t; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return new Date(t * 1000).toLocaleDateString(); };
 const minSec = x => { x = Math.round(x); return x < 60 ? x + 's' : x < 3600 ? Math.floor(x / 60) + 'm ' + String(x % 60).padStart(2, '0') + 's' : Math.floor(x / 3600) + 'h ' + String(Math.floor(x % 3600 / 60)).padStart(2, '0') + 'm'; };
 const addDays = (d, n) => utcDay(Date.parse(d + 'T00:00:00Z') / 1000 + n * 86400);
+const dayN = d => Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
 const listDays = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; };
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const money = o => mode === 'net' ? (o?.n ?? o?.net ?? 0) : (o?.g ?? o?.gross ?? 0);
+const cut = g => mode === 'net' ? g * .7 : g;
+const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+const median = l => { if (!l.length) return null; const s = l.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const bump = (o, k, n = 1) => o[k] = (o[k] || 0) + n;
+const asPct = v => (v * 100).toFixed(v && v < .1 ? 1 : 0) + '%';
 
 // ---------- the cha-ching (an original synth: drawer clack, then a bright two-bell ring) ----------
 function chaching() {
@@ -262,51 +308,51 @@ function chaching() {
   } catch {}
 }
 
-// ---------- Firebase streaming ----------
-function setPath(rootKey, path, data, merge) {
+// ---------- Firebase ----------
+function setPath(rootKey, path, data) {
   const parts = path.split('/').filter(Boolean);
-  if (!parts.length) { db[rootKey] = merge ? { ...(db[rootKey] || {}), ...data } : (data ?? {}); return; }
+  if (!parts.length) { db[rootKey] = data ?? {}; return; }
   let o = db[rootKey] ??= {};
   for (const p of parts.slice(0, -1)) o = o[p] = (o[p] && typeof o[p] === 'object') ? o[p] : {};
-  const last = parts.at(-1);
-  if (merge) { o[last] = { ...(o[last] || {}) }; for (const [k, v] of Object.entries(data || {})) { if (v === null) delete o[last][k]; else o[last][k] = v; } }
-  else if (data === null) delete o[last]; else o[last] = data;
+  if (data === null) delete o[parts.at(-1)]; else o[parts.at(-1)] = data;
 }
-
 function openStream(rootKey, path, query = '') {
-  const url = `${conn.url}/${path}.json?auth=${encodeURIComponent(conn.key)}${query}`;
-  const es = new EventSource(url);
+  const es = new EventSource(`${conn.url}/${path}.json?auth=${encodeURIComponent(conn.key)}${query}`);
   const handle = merge => e => {
     try {
       const { path: p, data } = JSON.parse(e.data);
-      if (merge) for (const [k, v] of Object.entries(data || {})) setPath(rootKey, p.replace(/\/$/, '') + '/' + k, v, false);
-      else setPath(rootKey, p, data, false);
+      if (merge) for (const [k, v] of Object.entries(data || {})) setPath(rootKey, p.replace(/\/$/, '') + '/' + k, v);
+      else setPath(rootKey, p, data);
       if (rootKey === 'sales') onSales();
+      if (rootKey === 'visits') { delete dayRows[ccuDay]; dataV++; }
       ready.add(rootKey); status(); render();
     } catch {}
   };
-  es.addEventListener('put', handle(false));
-  es.addEventListener('patch', handle(true));
-  es.addEventListener('auth_revoked', () => fail('Secret rejected'));
-  es.addEventListener('cancel', () => fail('Database said no (check the URL and secret)'));
+  es.addEventListener('put', handle(false)); es.addEventListener('patch', handle(true));
+  es.addEventListener('auth_revoked', () => fail('Key rejected'));
+  es.addEventListener('cancel', () => fail('Database said no (check the password or secret)'));
   es.onerror = () => { ready.delete(rootKey); status(); };
   streams.push(es);
 }
-
+async function get(path, query = '') {
+  const c = conn, r = await fetch(`${c.url}/${path}.json?auth=${encodeURIComponent(c.key)}${query}`);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
 function fail(msg) { $('status').textContent = msg; $('dot').className = 'dot'; }
 function status() {
-  if (demo) { $('dot').className = 'dot on'; $('status').textContent = 'Demo'; return; }
-  const live = ready.size >= 3;
-  $('dot').className = 'dot' + (live ? ' on' : '');
-  $('status').textContent = live ? 'Live' : 'Connecting…';
+  const live = demo || ready.size >= 3;
+  $('dot').className = 'dot' + (live ? ' on' : ''); $('status').textContent = demo ? 'Sample data' : live ? 'Live' : 'Connecting…';
 }
+const isOwner = () => demo || !!(conn && !conn.view);
 
 function connect() {
   streams.forEach(s => s.close()); streams = []; ready.clear();
-  ccuPast = {};
-  db = { sales: {}, stats: {}, live: {}, ccu: {} }; seenSales = new Set(); firstSales = true;
+  ccuPast = {}; dayRows = {}; rowDays = null; loading.clear(); dataV++; owner = { servers: null, days: {} };
+  db = { sales: {}, stats: {}, live: {}, ccu: {}, visits: {} }; seenSales = new Set(); firstSales = true;
+  clearInterval(makeDemo.iv);
   $('demoNote').style.display = demo ? 'block' : 'none';
-  if (demo) { makeDemo(); status(); render(); showApp(true); return; }
+  if (demo) { ccuDay = utcDay(now()); makeDemo(); status(); showApp(true); render(); return; }
   if (!conn?.url || !conn?.key) { showApp(false); fail('Not connected'); return; }
   showApp(true); status();
   openStream('sales', 'sales', '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + SALES_MAX);
@@ -314,42 +360,148 @@ function connect() {
   openStream('live', 'live');
   ccuDay = utcDay(now());
   openStream('ccu', 'ccu/' + ccuDay);
-  const c = conn;
-  for (const d of [addDays(ccuDay, -1), addDays(ccuDay, -2)]) fetch(`${c.url}/ccu/${d}.json?auth=${encodeURIComponent(c.key)}`).then(r => r.ok ? r.json() : null).then(v => { if (v && c === conn && !demo) { ccuPast[d] = v; render(); } }).catch(() => {});
+  openStream('visits', 'ccu/visits/' + ccuDay);
+  const c = conn, ok = () => c === conn && !demo;
+  get('ccu/visits', '&shallow=true').then(v => { if (ok()) { rowDays = new Set(Object.keys(v || {})); render(); } }).catch(() => { if (ok()) { rowDays = new Set(); render(); } });
+  for (const d of [addDays(ccuDay, -1), addDays(ccuDay, -2)]) get('ccu/' + d).then(v => { if (v && ok()) { ccuPast[d] = v; render(); } }).catch(() => {});
 }
 function showApp(on) { $('setup').style.display = on ? 'none' : 'block'; $('app').style.display = on ? 'block' : 'none'; }
 
 let firstSales = true;
 function onSales() {
   const fresh = [];
-  for (const [id, s] of Object.entries(db.sales || {})) if (!seenSales.has(id)) { seenSales.add(id); if (!firstSales) fresh.push(s); s._id = id; s._fresh = !firstSales; }
+  for (const [id, s] of Object.entries(db.sales || {})) if (!seenSales.has(id)) { seenSales.add(id); if (!firstSales) { fresh.push(s); s._fresh = true; } }
   if (firstSales) { setTimeout(() => firstSales = false, 1500); return; }
   const shown = fresh.filter(s => showTests || !s.test);
   if (shown.length) { chaching(); document.title = `+${fmt(money(shown[0]))} R$ · Live ops`; clearTimeout(onSales.t); onSales.t = setTimeout(() => document.title = 'Live ops', 8000); }
 }
 
-// ---------- drop-off (AnalyticsService + PlayerStatsService: /stats/funnels/<day>) ----------
-const ONB = [['Joined', 'Joined'], ['IntroStarted', 'Intro started'], ['CutsceneDone', 'Watched cutscene'], ['BossWord1', 'First boss word'], ['BossBeaten', 'Beat the boss'], ['TourDone', 'Intro over'], ['FirstRoundJoined', 'Joined a round'], ['FirstWordSolved', 'First word right'], ['FirstRoundFinished', 'Finished a round'], ['QuestClaimed', 'Claimed quest'], ['CrateOpened', 'Opened crate'], ['FirstOwnSpend', 'Spent coins'], ['FirstRobux', 'Spent Robux']];
-const RND = [['Joined', 'Joined'], ['Typed', 'Typed something'], ['SolvedWord', 'Got a word right'], ['ReachedResults', 'Stayed to results']];
-const DUEL = [['Waiting', 'Waiting'], ['Started', 'Started'], ['Finished', 'Finished'], ['JoinedRound', 'Then joined a round']];
-const VISIT = [['under1m', 'Under 1 min'], ['1to3m', '1–3 min'], ['3to5m', '3–5 min'], ['5to10m', '5–10 min'], ['10to20m', '10–20 min'], ['over20m', '20+ min']];
-const GIFTS = [1, 3, 5, 8, 12, 17, 25, 40, 60, 90, 120, 150, 180].map(m => ['m' + m, m + ' min']); // Config.PlayGifts.Steps
-const NOFUN = '<p class="empty">No data for these days yet. It starts once the updated game is published.</p>';
-
-function sumInto(out, o) { for (const [k, v] of Object.entries(o || {})) { if (v && typeof v === 'object') sumInto(out[k] ??= {}, v); else out[k] = (out[k] || 0) + (+v || 0); } return out; }
-function bars(steps, o, base, worst = -1, old, oldBase) {
-  if (!steps.some(([k]) => o?.[k])) return NOFUN;
-  return steps.map(([k, name], i) => { const v = o[k] || 0; return `<div class="${i === worst ? 'worst' : ''}"><span>${name}</span><div class="t"><i style="width:${base ? Math.min(100, v / base * 100) : 0}%"></i></div><span>${fmt(v)} · ${pct(v, base)}${oldBase ? `<br><small>was ${pct(old?.[k] || 0, oldBase)}</small>` : ''}</span></div>`; }).join('');
+// ---------- visit rows (VisitLog.luau explains the short keys): one day at a time, finished days kept in this browser ----------
+let dayRows = {}, rowDays = null, dataV = 0;
+const loading = new Set();
+const rowsOf = day => dayRows[day] ??= day === ccuDay && !demo ? pack(db.visits, day) : undefined;
+const pack = (o, day) => Object.values(o || {}).filter(r => r && r.t).map(r => { r._d = day; return r; });
+function needDays(list) {
+  if (demo || !rowDays) return;
+  const c = conn;
+  for (const day of list) {
+    if (loading.size >= 4) break;
+    if (day === ccuDay || dayRows[day] || loading.has(day)) continue;
+    if (!rowDays.has(day)) { dayRows[day] = []; continue; }
+    loading.add(day);
+    loadDay(day).then(o => { if (c === conn && !demo) dayRows[day] = pack(o, day); }, () => { if (c === conn) dayRows[day] = []; })
+      .finally(() => { loading.delete(day); dataV++; render(); });
+  }
 }
-const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+async function loadDay(day) {
+  const settled = day <= addDays(ccuDay, -2), name = 'https://rows.local/' + encodeURIComponent(conn.url) + '/' + day; // a visit can end the day after it began
+  const box = settled ? await caches?.open('liveops-rows').catch(() => null) : null, hit = await box?.match(name);
+  if (hit) return hit.json();
+  const o = await get('ccu/visits/' + day);
+  box?.put(name, new Response(JSON.stringify(o))).catch(() => {});
+  return o;
+}
+
+// ---------- the ways to filter and split ----------
+const regionName = c => { try { return new Intl.DisplayNames(undefined, { type: 'region' }).of(c); } catch { return c; } };
+const langName = c => { try { return new Intl.DisplayNames(undefined, { type: 'language' }).of(c); } catch { return c; } };
+const MODES = { letter: 'Letter Rush', syllable: 'Syllable Bomb', chain: 'Word Chain', emoji: 'Emoji Guess', scramble: 'Scramble', name5: 'Name 5', teams: 'Team Battle' };
+const ORIGINS = { direct: 'Home, search or game page', friend: 'Joined a friend', invite: 'Friend invite', notification: 'Notification', event: 'Roblox event', 'other game': 'Another game', teleport: 'Another server of this game', link: 'Link' };
+const LEN = [[60, 'Under 1 min'], [180, '1–3 min'], [300, '3–5 min'], [600, '5–10 min'], [1200, '10–20 min'], [Infinity, '20+ min']];
+const EXP = [[1, 'None'], [5, '1–4'], [20, '5–19'], [100, '20–99'], [Infinity, '100+']];
+const BAL = [[1, '0'], [100, '1–99'], [500, '100–499'], [2000, '500–1,999'], [10000, '2,000–9,999'], [Infinity, '10,000+']];
+const WAIT = [[60, 'Under 1 min'], [120, '1–2 min'], [180, '2–3 min'], [300, '3–5 min'], [Infinity, 'Over 5 min']];
+const inBucket = (list, v) => list.find(b => v < b[0])[1];
+const WHERE = { loading: 'Still loading', intro: 'In the intro', lobby: 'In the lobby', round: 'In the middle of a round', '1v1': 'In the middle of a 1v1' };
+const cap = s => s[0].toUpperCase() + s.slice(1), WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const hourOf = r => Math.floor(r.t % 86400 / 3600), weekOf = r => (Math.floor(r.t / 86400) + 3) % 7;
+const DIMS = {
+  device:  { name: 'Device', get: r => r.d || 'unknown', label: cap, first: r => r.fd || 'unknown' },
+  country: { name: 'Country', get: r => r.c || '??', label: v => v === '??' ? 'Unknown' : regionName(v), first: r => r.c || '??' },
+  lang:    { name: 'Language', get: r => r.l || '??', label: v => v === '??' ? 'Unknown' : langName(v), first: r => r.l || '??' },
+  from:    { name: 'How they arrived', get: r => r.o || 'unknown', label: v => ORIGINS[v] || cap(v), first: r => r.fo || 'unknown' },
+  type:    { name: 'New or returning', get: r => r.w === 'loading' ? 'unknown' : r.n ? 'new' : 'returning', label: cap },
+  buyer:   { name: 'Buyer', get: r => r.p || r.rb ? 'yes' : 'no', label: v => v === 'yes' ? 'Has spent Robux' : 'Never spent Robux' },
+  exp:     { name: 'Rounds played before', get: r => r.lv == null ? 'unknown' : inBucket(EXP, r.lv), label: v => v === 'unknown' ? 'Unknown' : v, order: EXP.map(b => b[1]) },
+  mode:    { name: 'Game mode', get: r => r.m ? Object.keys(r.m) : ['none'], label: v => v === 'none' ? 'No round played' : MODES[v] || v },
+  length:  { name: 'Visit length', get: r => inBucket(LEN, r.s || 0), order: LEN.map(b => b[1]) },
+  server:  { name: 'Server kind', get: r => r.k || 'unknown', label: cap },
+  version: { name: 'Game version', get: r => String(r.v || '?'), label: v => 'v' + v, sort: (a, b) => b - a },
+  where:   { name: 'Where they left', get: r => r.w || 'unknown', label: v => WHERE[v] || cap(v) },
+  last:    { name: 'Last thing they did', get: r => r.x || 'unknown', noFilter: true },
+  weekday: { name: 'Weekday', get: r => WEEK[weekOf(r)], order: WEEK, noFilter: true },
+  hour:    { name: 'Hour (UTC)', get: r => String(hourOf(r)).padStart(2, '0') + ':00', order: Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00'), noFilter: true },
+  day:     { name: 'Day', get: r => r._d, label: nice, sort: (a, b) => a < b ? -1 : 1, noFilter: true },
+};
+const labelOf = (dim, v) => (DIMS[dim].label || (x => x))(v);
+let picked = store.get('filters', {});         // dimension -> [values]; empty = no filter
+for (const k of Object.keys(picked)) if (!DIMS[k] || !Array.isArray(picked[k]) || !picked[k].length) delete picked[k];
+const filtered = () => Object.keys(picked).length > 0;
+const has = (v, list) => Array.isArray(v) ? v.some(x => list.includes(x)) : list.includes(v);
+const passes = (r, but) => { for (const k in picked) if (k !== but && !has(DIMS[k].get(r), picked[k])) return false; return true; };
+let memo = {}, memoKey = '';
+function rowsIn(list) { // the visits of these days that match the filters
+  const key = dataV + JSON.stringify(picked); if (key !== memoKey) { memo = {}; memoKey = key; }
+  const id = list[0] + list.length + list.at(-1);
+  return memo[id] ??= list.flatMap(d => (rowsOf(d) || []).filter(r => passes(r)));
+}
+const inModes = r => Object.entries(r.m || {}).filter(([m]) => !picked.mode || picked.mode.includes(m));
+
+// ---------- drop-off ----------
+const ONB = [['Joined', 'Joined'], ['IntroStarted', 'Intro started'], ['CutsceneDone', 'Watched cutscene'], ['BossWord1', 'First boss word'], ['BossBeaten', 'Beat the boss'], ['TourDone', 'Intro over'], ['FirstRoundJoined', 'Joined a round'], ['FirstWordSolved', 'First word right'], ['FirstRoundFinished', 'Finished a round'], ['QuestClaimed', 'Claimed quest'], ['CrateOpened', 'Opened crate'], ['FirstOwnSpend', 'Spent coins'], ['FirstRobux', 'Spent Robux']];
+const RND = [['Joined', 'Sat down in a round'], ['Typed', 'Typed something'], ['SolvedWord', 'Got a word right'], ['ReachedResults', 'Stayed to the results']];
+const DUEL = [['Waiting', 'Waiting'], ['Started', 'Started'], ['Finished', 'Finished'], ['JoinedRound', 'Then joined a round']];
+const VISIT = [['under1m', LEN[0][1]], ['1to3m', LEN[1][1]], ['3to5m', LEN[2][1]], ['5to10m', LEN[3][1]], ['10to20m', LEN[4][1]], ['over20m', LEN[5][1]]];
+const GIFTS = [1, 3, 5, 8, 12, 17, 25, 40, 60, 90, 120, 150, 180].map(m => ['m' + m, m + ' min']); // Config.PlayGifts.Steps
+const NOROWS = '<p class="empty">No visits to show for these dates and filters. Visit details start once the updated game is published.</p>';
+function sumInto(out, o) { for (const [k, v] of Object.entries(o || {})) { if (v && typeof v === 'object') sumInto(out[k] ??= {}, v); else out[k] = (out[k] || 0) + (+v || 0); } return out; }
+function funnelRows(rows) { // the same shape as /stats/funnels/<day>, counted from visit rows
+  const f = { onboarding: {}, round: {}, duel: {}, visit: {}, modes: {}, gifts: {} };
+  for (const r of rows) {
+    for (const k in r.ob || {}) bump(f.onboarding, k);
+    for (const [m, v] of inModes(r)) { bump(f.round, 'Joined', v.j || 0); bump(f.round, 'Typed', v.w || 0); bump(f.round, 'SolvedWord', v.s || 0); bump(f.round, 'ReachedResults', v.f || 0); const o = f.modes[m] ??= { joined: 0, quit: 0 }; o.joined += v.j || 0; o.quit += v.q || 0; }
+    if (r.u) { bump(f.duel, 'Waiting', r.u.w || 0); bump(f.duel, 'Started', r.u.s || 0); bump(f.duel, 'Finished', r.u.f || 0); bump(f.duel, 'JoinedRound', r.u.j || 0); }
+    if (r.n) bump(f.visit, VISIT[LEN.findIndex(b => r.s < b[0])][0]);
+    for (const [k, n] of Object.entries(r.ev || {})) { const m = k.match(/^Playtime gift (\d+) min$/); if (m) bump(f.gifts, 'm' + m[1], n); }
+  }
+  return f;
+}
 function funnelsFor(list) {
-  const f = {}, all = db.stats?.funnels || {}; let days = 0;
-  for (const d of list) if (all[d]) { days++; sumInto(f, all[d]); }
+  let f = {}, days = 0;
+  if (filtered()) { f = funnelRows(rowsIn(list)); days = list.length; }
+  else { const all = db.stats?.funnels || {}; for (const d of list) if (all[d]) { days++; sumInto(f, all[d]); } }
   // a skipped step still means they got past it: reached = the most players seen at this step or any later one
   const on = f.onboarding || {}, core = ONB.slice(0, 11).map(([k]) => on[k] || 0), reached = core.map((_, i) => Math.max(...core.slice(i)));
   let worst = -1, lost = 0;
   for (let i = 1; i < reached.length; i++) if (reached[i - 1] - reached[i] > lost) { lost = reached[i - 1] - reached[i]; worst = i; }
   return { f, days, worst, lost };
+}
+const HINTS = {
+  IntroStarted: 'They left while loading, or before the intro played. Check how long loading takes.',
+  CutsceneDone: 'They left during the intro. Try making it shorter or easier to skip.',
+  BossWord1: 'They never got the first boss word right. Try an easier first word or a clearer prompt.',
+  BossBeaten: 'They started the boss fight but did not finish it. Try fewer words or more time.',
+  TourDone: 'They left at the reward card. Check that it is obvious how to close it.',
+  FirstRoundJoined: 'They finished the intro but never got into a round. Check how long they wait for one.',
+  FirstWordSolved: 'They got into a round but never got a word right. Try easier words in a first round.',
+  FirstRoundFinished: 'They left during their first round.',
+  QuestClaimed: 'They finished a round but did not claim the quest. Check that the arrow to it is clear.',
+  CrateOpened: 'They claimed the quest but did not open the crate.',
+};
+const MIN = 20, THIN = 30; // fewer players than this says nothing / is only a hint
+function leaks({ f, worst, lost }) {
+  const out = [], add = (part, base, title, text) => { if (base >= MIN && part > 0) out.push({ share: part / base, base, title, text }); };
+  const on = f.onboarding || {}, r = f.round || {}, d = f.duel || {}, v = f.visit || {};
+  if (worst > 0) add(lost, on.Joined || 0, `of new players are lost before “${ONB[worst][1]}”`, HINTS[ONB[worst][0]] || '');
+  add((v.under1m || 0) + (v['1to3m'] || 0), sum(v), 'of first visits end within 3 minutes', `${pct(v.under1m || 0, sum(v))} end within 1 minute.`);
+  add((r.Joined || 0) - (r.Typed || 0), r.Joined || 0, 'of round seats never type an answer', 'They sat in a round without trying. The prompt may be unclear, or they were away.');
+  add((r.Typed || 0) - (r.SolvedWord || 0), r.Typed || 0, 'of players who type in a round never get a word right', 'They tried and could not. Try easier prompts at the start of a round.');
+  add((d.Waiting || 0) - (d.Started || 0), d.Waiting || 0, 'of 1v1 tries never start', 'Nobody came, or they walked off while waiting.');
+  add((d.Started || 0) - (d.Finished || 0), d.Started || 0, 'of 1v1 games are not finished', 'They left in the middle of a 1v1.');
+  const modes = Object.entries(f.modes || {}).filter(([, m]) => (m.joined || 0) >= MIN);
+  const bad = modes.sort((a, b) => (b[1].quit || 0) / b[1].joined - (a[1].quit || 0) / a[1].joined)[0];
+  if (bad && modes.length > 1) add(bad[1].quit || 0, bad[1].joined, `of ${MODES[bad[0]] || bad[0]} players leave mid-round, the most of any mode`, `Across all modes it is ${pct(modes.reduce((a, [, m]) => a + (m.quit || 0), 0), modes.reduce((a, [, m]) => a + m.joined, 0))}.`);
+  return out.sort((a, b) => b.share - a.share).slice(0, 6);
 }
 
 // ---------- picked dates ----------
@@ -368,209 +520,526 @@ function getSpan() {
 }
 const tableDays = w => (w.wanted > 1 ? w.list : listDays(addDays(w.to, -13) < w.first ? w.first : addDays(w.to, -13), w.to)).slice().reverse();
 
+const KEYS = ['dau', 'new', 'ret', 'sessions', 'playtime', 'c', 'g', 'n', 'payers'];
+function countRows(rows, a) { // the same counters as /stats/days, from visit rows
+  for (const r of rows) {
+    if (r.w === 'loading') continue; // the counters only start once a profile loaded
+    a.sessions++; a.playtime += r.s; a.timedVisits++;
+    if (r.f) { a.dau++; a.timedPlayers++; if (r.n) a.new++; else a.ret++; }
+    if (r.rb) { a.payers++; for (const v of Object.values(r.rb)) { a.c += v.c || 0; a.g += v.g || 0; a.n += (v.g || 0) * .7; } }
+  }
+  return a;
+}
 function agg(list) {
-  const a = { days: list.length, dau: 0, new: 0, ret: 0, sessions: 0, playtime: 0, c: 0, g: 0, n: 0, payers: 0, back: 0, due: 0, timedVisits: 0, timedPlayers: 0 }, today = utcDay(now());
+  const a = { days: list.length, back: 0, due: 0, timedVisits: 0, timedPlayers: 0 }, today = utcDay(now());
+  for (const k of KEYS) a[k] = 0;
+  if (filtered()) { countRows(rowsIn(list), a); const r = comeBack(list, 1); a.back = r.back; a.due = r.due; return a; }
   for (const d of list) {
     const v = db.stats?.days?.[d] || {}, c = db.stats?.cohorts?.[d];
-    for (const k of ['dau', 'new', 'ret', 'sessions', 'playtime', 'c', 'g', 'n', 'payers']) a[k] += +v[k] || 0;
+    for (const k of KEYS) a[k] += +v[k] || 0;
     if (v.playtime) { a.timedVisits += +v.sessions || 0; a.timedPlayers += +v.dau || 0; } // a day without saved playtime must not count as 0 minutes
     if (c?.size && addDays(d, 1) < today) { a.back += c.d1 || 0; a.due += c.size; }
   }
   return a;
 }
-const asPct = v => Math.round(v * 1000) / 10 + '%', one = v => v.toFixed(v < 10 ? 1 : 0), whole = v => fmt(v);
+// retention from visit rows: who was new on these days, and how many visits n days later are from players that old.
+// Only filters that describe the player's first visit can apply (their device and way in back then, country, language)
+const firstPass = r => { for (const k in picked) if (DIMS[k].first && !has(DIMS[k].first(r), picked[k])) return false; return true; };
+function comeBack(list, n, extra) {
+  const today = utcDay(now()); let back = 0, due = 0;
+  for (const d of list) {
+    const later = addDays(d, n); if (later >= today || !rowsOf(d)?.length || !rowsOf(later)) continue;
+    for (const r of rowsOf(d)) if (r.n && r.f && firstPass(r) && (!extra || extra(r))) due++;
+    for (const r of rowsOf(later)) if (r.f && r.a === n && firstPass(r) && (!extra || extra(r))) back++;
+  }
+  return { back, due };
+}
+const whole = v => fmt(v);
 const METRICS = {
-  sess:  { name: 'Average session',       show: minSec, f: a => a.timedVisits ? a.playtime / a.timedVisits : null, live: true },
-  time:  { name: 'Playtime per player a day', show: minSec, f: a => a.timedPlayers ? a.playtime / a.timedPlayers : null, live: true },
+  made:  { name: 'Robux made',            show: v => fmt(v) + ' R$', f: a => a.dau || a.c ? money(a) : null },
   dau:   { name: 'Players per day',       show: whole,  f: a => a.days && a.dau ? a.dau / a.days : null },
   fresh: { name: 'New players',           show: whole,  f: a => a.dau ? a.new : null },
-  d1:    { name: 'Come back next day',    show: asPct,  f: a => a.due ? a.back / a.due : null },
-  visits:{ name: 'Visits per player a day', show: v => v.toFixed(2), f: a => a.dau ? a.sessions / a.dau : null },
-  made:  { name: 'Robux made',            show: whole,  f: a => a.dau || a.c ? money(a) : null },
+  sess:  { name: 'Average visit',         show: minSec, f: a => a.timedVisits ? a.playtime / a.timedVisits : null, live: true },
+  d1:    { name: 'Come back next day',    show: v => (v * 100).toFixed(1) + '%', f: a => a.due ? a.back / a.due : null },
+  time:  { name: 'Playtime per player a day', show: minSec, f: a => a.timedPlayers ? a.playtime / a.timedPlayers : null, live: true },
   conv:  { name: 'Players who buy, per day', show: v => (v * 100).toFixed(2) + '%', f: a => a.dau ? a.payers / a.dau : null },
-  arp:   { name: 'Robux per player a day', show: v => v.toFixed(2), f: a => a.dau ? money(a) / a.dau : null },
+  arp:   { name: 'Robux per player a day', show: v => v.toFixed(2) + ' R$', f: a => a.dau ? money(a) / a.dau : null },
 };
+if (!METRICS[metric]) metric = 'made';
 
-// ---------- the leaks list: plain numbers from the funnels, biggest share lost first ----------
-const HINTS = {
-  IntroStarted: 'They left while loading, or before the intro played. Check how long loading takes.',
-  CutsceneDone: 'They left during the intro. Try making it shorter or easier to skip.',
-  BossWord1: 'They never got the first boss word right. Try an easier first word or a clearer prompt.',
-  BossBeaten: 'They started the boss fight but did not finish it. Try fewer words or more time.',
-  TourDone: 'They left at the reward card. Check that it is obvious how to close it.',
-  FirstRoundJoined: 'They finished the intro but never got into a round. Check how long they wait for one.',
-  FirstWordSolved: 'They got into a round but never got a word right. Try easier words in a first round.',
-  FirstRoundFinished: 'They left during their first round.',
-  QuestClaimed: 'They finished a round but did not claim the quest. Check that the arrow to it is clear.',
-  CrateOpened: 'They claimed the quest but did not open the crate.',
+// numbers for a group of visit rows (Players and Explore pages)
+const count = (rows, f) => rows.reduce((a, r) => a + (f(r) ? 1 : 0), 0), total = (rows, f) => rows.reduce((a, r) => a + (f(r) || 0), 0);
+const rounds = (r, k) => inModes(r).reduce((a, [, v]) => a + (v[k] || 0), 0), robux = r => Object.values(r.rb || {}).reduce((a, v) => a + (v.g || 0), 0);
+const prompts = (r, k) => Object.values(r.pr || {}).reduce((a, v) => a + (v[k] || 0), 0);
+const share = (a, b) => b ? a / b : null, p1 = v => (v * 100).toFixed(1) + '%', d1 = v => v.toFixed(1);
+const GROUP = {
+  visits:  { name: 'Visits', show: whole, f: l => l.length, add: true },
+  players: { name: 'Players, counted per day', show: whole, f: l => count(l, r => r.f), add: true },
+  fresh:   { name: 'New players', show: whole, f: l => count(l, r => r.n), add: true },
+  avg:     { name: 'Average visit', show: minSec, f: l => share(total(l, r => r.s), l.length) },
+  med:     { name: 'Middle visit (median)', show: minSec, f: l => median(l.map(r => r.s)) },
+  short:   { name: 'Visits under 1 minute', show: p1, f: l => share(count(l, r => r.s < 60), l.length) },
+  load:    { name: 'Left while loading', show: p1, f: l => share(count(l, r => r.w === 'loading'), l.length) },
+  first:   { name: 'New players who reach a round', show: p1, f: l => share(count(l, r => r.n && r.ob?.FirstRoundJoined != null), count(l, r => r.n)) },
+  rounds:  { name: 'Rounds per visit', show: d1, f: l => share(total(l, r => rounds(r, 'j')), l.length) },
+  quit:    { name: 'Rounds left halfway', show: p1, f: l => share(total(l, r => rounds(r, 'q')), total(l, r => rounds(r, 'j'))) },
+  words:   { name: 'Words right per round', show: d1, f: l => share(total(l, r => rounds(r, 'words')), total(l, r => rounds(r, 'n'))) },
+  robux:   { name: 'Robux made', show: v => fmt(v) + ' R$', f: l => cut(total(l, robux)), add: true },
+  perv:    { name: 'Robux per 100 visits', show: d1, f: l => share(cut(total(l, robux)) * 100, l.length) },
+  buys:    { name: 'Visits with a purchase', show: v => (v * 100).toFixed(2) + '%', f: l => share(count(l, r => r.rb), l.length) },
+  seen:    { name: 'Visits that open a Robux window', show: p1, f: l => share(count(l, r => r.pr), l.length) },
+  yes:     { name: 'Robux windows that end in a purchase', show: p1, f: l => share(total(l, r => prompts(r, 'b')), total(l, r => prompts(r, 's'))) },
+  coins:   { name: 'Coins earned per visit', show: whole, f: l => share(total(l, r => sum(r.ci)), l.length) },
 };
-const MIN = 20; // fewer players than this says nothing
-function leaks({ f, worst, lost }) {
-  const out = [], add = (part, base, title, text) => { if (base >= MIN && part > 0) out.push({ share: part / base, base, title, text }); };
-  const on = f.onboarding || {}, r = f.round || {}, d = f.duel || {}, v = f.visit || {};
-  if (worst > 0) add(lost, on.Joined || 0, `of new players are lost before “${ONB[worst][1]}”`, HINTS[ONB[worst][0]] || '');
-  add((v.under1m || 0) + (v['1to3m'] || 0), sum(v), 'of first visits end within 3 minutes', `${pct(v.under1m || 0, sum(v))} end within 1 minute. The steps new players drop off at show where.`);
-  add((r.Joined || 0) - (r.Typed || 0), r.Joined || 0, 'of round seats never type an answer', 'They sat in a round without trying. The prompt may be unclear, or they were away.');
-  add((r.Typed || 0) - (r.SolvedWord || 0), r.Typed || 0, 'of players who type in a round never get a word right', 'They tried and could not. Try easier prompts at the start of a round.');
-  add((d.Waiting || 0) - (d.Started || 0), d.Waiting || 0, 'of 1v1 tries never start', 'Nobody came, or they walked off while waiting.');
-  add((d.Started || 0) - (d.Finished || 0), d.Started || 0, 'of 1v1 games are not finished', 'They left the game in the middle of a 1v1.');
-  const modes = Object.entries(f.modes || {}).filter(([, m]) => (m.joined || 0) >= MIN), J = modes.reduce((a, [, m]) => a + m.joined, 0), Q = modes.reduce((a, [, m]) => a + (m.quit || 0), 0);
-  const bad = modes.sort((a, b) => (b[1].quit || 0) / b[1].joined - (a[1].quit || 0) / a[1].joined)[0];
-  if (bad && modes.length > 1) add(bad[1].quit || 0, bad[1].joined, `of ${bad[0]} players leave mid-round, the most of any mode`, `Across all modes it is ${pct(Q, J)}.`);
-  return out.sort((a, b) => b.share - a.share).slice(0, 6);
+function groupBy(rows, dim) {
+  const m = new Map(), D = DIMS[dim];
+  for (const r of rows) for (const v of [].concat(dim === 'mode' && r.m ? inModes(r).map(e => e[0]) : D.get(r))) { let l = m.get(v); if (!l) m.set(v, l = []); l.push(r); }
+  return [...m].sort((a, b) => D.order ? D.order.indexOf(a[0]) - D.order.indexOf(b[0]) : D.sort ? D.sort(a[0], b[0]) : b[1].length - a[1].length);
 }
 
-function renderFunnels(w) {
-  const x = funnelsFor(w.list), { f, worst, lost } = x, p = w.prev && !w.partial ? funnelsFor(w.prev).f : {}, on = f.onboarding || {};
-  $('fHead').textContent = worst > 0 && on.Joined ? `Where players drop off: ${pct(lost, on.Joined)} of new players are lost before “${ONB[worst][1]}”` : 'Where players drop off';
-  $('fNote').textContent = x.days && x.days < w.list.length ? `${w.label}. Only ${x.days} of these ${w.list.length} days ${x.days === 1 ? 'has' : 'have'} drop-off data.` : w.label + '.';
-  $('fOn').innerHTML = bars(ONB, on, on.Joined, worst, p.onboarding, p.onboarding?.Joined);
-  $('fRound').innerHTML = bars(RND, f.round, f.round?.Joined, -1, p.round, p.round?.Joined);
-  $('fDuel').innerHTML = bars(DUEL, f.duel, f.duel?.Waiting || f.duel?.Started, -1, p.duel, p.duel?.Waiting || p.duel?.Started);
-  $('fVisit').innerHTML = bars(VISIT, f.visit, sum(f.visit), -1, p.visit, sum(p.visit));
-  $('fGifts').innerHTML = bars(GIFTS, f.gifts, f.gifts?.m1, -1, p.gifts, p.gifts?.m1);
-  const modes = Object.entries(f.modes || {}).sort((a, b) => (b[1].joined || 0) - (a[1].joined || 0));
-  $('fModes').innerHTML = modes.length ? modes.map(([m, v]) => `<tr><td>${esc(m)}</td><td>${fmt(v.joined)}</td><td>${fmt(v.quit)}</td><td class="h">${pct(v.quit || 0, v.joined)}</td></tr>`).join('') : `<tr><td colspan="4">${NOFUN}</td></tr>`;
-  const list = leaks(x);
-  $('leaks').innerHTML = list.length ? list.map(l => `<li><b>${pct(l.share, 1)}</b><div><strong>${esc(l.title)}</strong><p>${esc(l.text)} From ${fmt(l.base)}${l.base < 100 ? ', a small sample, so treat it as a hint' : ''}.</p></div></li>`).join('')
-    : `<li style="display:block" class="empty">Not enough drop-off data for these dates yet (it needs at least ${MIN} players). Try All time.</li>`;
+// ---------- drawing ----------
+const O = ['var(--o1)', 'var(--o2)', 'var(--o3)', 'var(--o4)', 'var(--o5)'];
+// rows: [label, value 0..1 (bar), text, tooltip?, thin?]
+const hbars = (rows, none = NOROWS) => rows.length ? rows.map(([l, v, t, tip, thin]) => `<div class="${thin ? 'thin' : ''}"${tip ? ` tabindex="0" data-t="${esc(tip)}"` : ''}><div class="l"><span>${esc(l)}</span><b>${esc(t)}</b></div><div class="t"><i style="width:${Math.min(100, Math.max(0, v * 100 || 0))}%"></i></div></div>`).join('') : none;
+const funnelBars = (steps, o, base) => steps.some(([k]) => o?.[k]) ? hbars(steps.map(([k, name], i) => { const v = o[k] || 0, b = i ? o[steps[i - 1][0]] || 0 : 0; return [name, base ? v / base : 0, pct(v, base), `${fmt(v)} of ${fmt(base)}${b > v ? `\n${fmt(b - v)} lost since the step before (${pct(b - v, b)})` : ''}`]; })) : NOROWS;
+const tally = (o, name = x => x, show = fmt, n = 8) => { const all = Object.entries(o).sort((a, b) => b[1] - a[1]), t = sum(o), top = Math.max(1, ...all.map(x => x[1])); const rest = all.slice(n).reduce((a, x) => a + x[1], 0); return hbars([...all.slice(0, n), ...(rest ? [['\0', rest]] : [])].map(([k, v]) => [k === '\0' ? 'Everything else' : name(k), v / top, show(v), `${fmt(v)} · ${pct(v, t)} of all`])); };
+const ticks = top => { const p = 10 ** Math.floor(Math.log10(top / 4 || 1)), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x * 4 >= top) || p; return [0, 1, 2, 3, 4].map(i => i * s); };
+// series: [{ name, v: [numbers or null], c: color }], labels: one per point
+function lines(el, series, labels, show, { area = true, top, H = 230 } = {}) {
+  const all = series.flatMap(s => s.v).filter(v => v != null);
+  if (!all.length) { el.innerHTML = NOROWS; return; }
+  const W = Math.max(280, el.clientWidth || 600), n = labels.length, tk = ticks(top || Math.max(...all) || 1), max = tk[4], L = Math.max(...tk.map(t => show(t).length)) * 7 + 10, B = 24, R = 8;
+  const X = i => n < 2 ? (L + W - R) / 2 : L + i / (n - 1) * (W - L - R), Y = v => 8 + (1 - v / max) * (H - B - 8);
+  const path = v => { let d = '', pen = false; v.forEach((y, i) => { if (y == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; }); return d; };
+  const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 76))), w = n < 2 ? W - L : (W - L - R) / (n - 1), a = series[0].v, i0 = a.findIndex(v => v != null), i1 = a.findLastIndex(v => v != null);
+  el.innerHTML = (series.length > 1 ? `<div class="lg">${series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)}</span>`).join('')}</div>` : '')
+    + `<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series[0].name)}">${tk.map(t => `<line x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(show(t))}</text>`).join('')}`
+    + (area && i0 >= 0 && a.slice(i0, i1 + 1).every(v => v != null) ? `<path d="${path(a)}L${X(i1)} ${Y(0)}L${X(i0)} ${Y(0)}Z" fill="var(--o1)" opacity=".1"/>` : '')
+    + series.slice().reverse().map(s => `<path d="${path(s.v)}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${s.v.map((v, i) => v != null && s.v[i - 1] == null && s.v[i + 1] == null ? `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.c}"/>` : '').join('')}`).join('')
+    + labels.map((l, i) => (i % every || n - 1 - i < every * .6 && i !== n - 1 ? '' : `<text x="${X(i)}" y="${H - 4}" text-anchor="${i === n - 1 && n > 1 ? 'end' : i ? 'middle' : 'start'}">${esc(l)}</text>`)
+      + `<g class="hit" tabindex="-1" data-t="${esc(l + series.map(s => '\n' + (s.v[i] == null ? 'no data' : show(s.v[i])) + ' ' + s.name).join(''))}"><rect x="${X(i) - w / 2}" y="0" width="${w}" height="${H - B}" fill="transparent"/><line class="on" x1="${X(i)}" x2="${X(i)}" y1="8" y2="${H - B}" stroke="var(--mute)"/>${series.map(s => s.v[i] == null ? '' : `<circle class="on" cx="${X(i)}" cy="${Y(s.v[i])}" r="5" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('')}</g>`).join('') + '</svg>';
+}
+function donut(el, parts, middle) { // parts: [name, value], biggest first; the 5th slot is everything else
+  const t = parts.reduce((a, p) => a + p[1], 0); if (!t) { el.innerHTML = NOROWS; return; }
+  if (parts.length > 5) parts = [...parts.slice(0, 4), ['Everything else', parts.slice(4).reduce((a, p) => a + p[1], 0)]];
+  let at = 0; const C = 2 * Math.PI * 70;
+  el.innerHTML = `<svg viewBox="0 0 180 180" style="display:block;max-width:210px;margin:0 auto 10px">${parts.map(([n, v], i) => { const len = v / t * C, s = `<circle cx="90" cy="90" r="70" fill="none" stroke="${O[i]}" stroke-width="17" stroke-dasharray="${Math.max(1, len - (parts.length > 1 ? 3 : 0))} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 90 90)" data-t="${esc(`${n}\n${fmt(v)} · ${pct(v, t)}`)}"/>`; at += len; return s; }).join('')}<text x="90" y="84" text-anchor="middle">${esc(middle)}</text><text x="90" y="106" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">${fmt(t)}</text></svg>`
+    + `<div class="lgd">${parts.map(([n, v], i) => `<div><i style="background:${O[i]}"></i><span>${esc(n)}</span><b>${pct(v, t)}</b></div>`).join('')}</div>`;
+}
+const kpi = (label, value, sub = '') => `<div class="card kpi"><small>${esc(label)}</small><b>${esc(value)}</b><em>${sub}</em></div>`;
+// cols: [name, r => value, show, left?]; sortable by pressing a heading
+const sorts = {};
+function table(id, cols, rows, { cls = () => '', attr = () => '', none = 'Nothing to show for these dates and filters.', keep } = {}) {
+  const s = sorts[id];
+  if (s && !keep && cols[s.i]) rows = rows.slice().sort((a, b) => { const x = cols[s.i][1](a), y = cols[s.i][1](b); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * s.d; });
+  $(id).innerHTML = `<thead><tr>${cols.map(([n, , , left], i) => `<th class="${left ? 'w' : ''}"${s?.i === i ? ` aria-sort="${s.d > 0 ? 'ascending' : 'descending'}"` : ''}>${keep ? esc(n) : `<button data-sort="${id}:${i}">${esc(n)}${s?.i === i ? s.d > 0 ? ' ↑' : ' ↓' : ''}</button>`}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr class="${cls(r)}" ${attr(r)}>${cols.map(([, f, show, left, heat]) => { const v = f(r); return `<td class="${left ? 'w' : ''}"${heat && v != null ? ` style="background:color-mix(in srgb,var(--o1) ${Math.round(Math.min(1, heat(v)) * 45)}%,transparent)"` : ''}>${v == null ? '–' : esc(show ? show(v) : v)}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${none}</td></tr>`}</tbody>`;
+}
+function saveCsv(rows, name) {
+  const cell = v => { v = String(v ?? ''); if (/^[=+@\t]|^-(?!\d)/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-// ---------- render ----------
-function render() {
+// ---------- pages ----------
+const I = { overview: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', dropoff: '<path d="M3 4h18l-7 9v6l-4 2v-8z"/>', players: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"/>', retention: '<path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/>', money: '<circle cx="12" cy="12" r="9"/><path d="M15 9c-1-1-5-1.500-5 1s5 1.500 5 4-4 2.500-6 1M12 6v12"/>', rounds: '<path d="M4 7h16v10H4zM8 11v2M7 12h2M15 12h.01M17 12h.01"/>', economy: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>', explore: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>', servers: '<rect x="3" y="4" width="18" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/><path d="M7 7.500h.01M7 16.500h.01"/>', player: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>', roblox: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+const PAGES = { overview: 'Overview', dropoff: 'Drop-off', players: 'Players', retention: 'Retention', money: 'Money', rounds: 'Rounds', economy: 'Coins', explore: 'Explore', servers: 'Live servers', player: 'Player lookup', roblox: 'Roblox data' };
+const NOFILTER = ['servers', 'player', 'roblox'];
+
+const listOf = db => Object.values(db.sales || {}).filter(s => s && (showTests || !s.test)).sort((x, y) => y.t - x.t);
+function delta(m, v, old, w, versus) {
+  if (v == null) return m === METRICS.d1 ? 'needs a full day after' : 'no data';
+  if (!old) return '';
+  if (w.partial) return `${m.show(old)} ${versus}`;
+  const ch = Math.round((v / old - 1) * 100);
+  return `<span class="pill ${ch > 0 ? 'up' : ch < 0 ? 'down' : 'flat'}">${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${Math.abs(ch)}%</span> from ${esc(m.show(old))}`;
+}
+let queued = 0;
+function render() { if (!queued) queued = requestAnimationFrame(() => { queued = 0; try { draw(); } catch (e) { console.error(e); fail('Something broke while drawing: ' + e.message); } }); }
+
+function draw() {
+  if ($('app').style.display !== 'block') return;
   const t = now(), today = utcDay(t);
-  if (!demo && conn && ccuDay && today !== ccuDay) return connect();
-  const w = getSpan(), a = agg(w.list), before = w.prev ? agg(w.prev) : null;
-  const sales = Object.values(db.sales || {}).filter(s => s && (showTests || !s.test)).sort((x, y) => y.t - x.t);
-  const inSpan = sales.filter(s => { const d = utcDay(s.t); return d >= w.from && d <= w.to; }), real = inSpan.filter(s => !s.test);
+  if (ccuDay && today !== ccuDay) return connect();
+  const w = getSpan();
+  // which days need their visits: the picked ones, the ones before them, and for retention everything after them
+  const usesRows = !NOFILTER.includes(page);
+  if (usesRows) needDays([...w.list, ...(filtered() && w.prev ? w.prev : []), ...(page === 'retention' || filtered() ? listDays(w.from < w.first ? w.first : w.from, today) : [])]);
+  const missing = usesRows && !demo ? w.list.filter(d => rowDays?.has(d) && !rowsOf(d)).length : 0;
+  $('app').classList.toggle('busy', missing > 0 && filtered());
+  $('bar').style.display = usesRows ? '' : 'none';
 
-  // which days these numbers cover, and what they're compared with
-  const days = w.from === w.to ? nice(w.from) : `${nice(w.from < w.first ? w.first : w.from)} to ${nice(w.to)}`;
   const versus = !w.prev ? '' : w.prev.length > 1 ? `the ${w.prev.length} days before` : w.partial ? 'yesterday' : 'the day before';
-  $('spanNote').textContent = (w.list.length ? `${days} (UTC).` : 'No data for these dates.')
-    + (w.list.length && w.list.length < w.wanted ? ` Tracking only started ${nice(w.first)}, so this is ${w.list.length} day${w.list.length > 1 ? 's' : ''}.` : '')
-    + (w.prev ? w.partial ? ' Today isn’t over, so compare with care.' : ` Compared with ${versus}.` : span.k === 'all' ? ' Includes today so far.' : ' No earlier days to compare with yet.');
-
-  // money + live
-  $('kMadeL').textContent = `Made: ${w.label.toLowerCase()} (${mode})`; $('kMade').textContent = fmt(money(a)) + ' R$';
-  $('kMadeSub').textContent = a.c ? `${fmt(a.c)} sale${a.c > 1 ? 's' : ''} · ${fmt(mode === 'net' ? a.g : a.n)} R$ ${mode === 'net' ? 'gross' : 'net'}` : 'No sales in these dates';
-  const servers = Object.values(db.live?.servers || {}).filter(s => t - s.t < 90), ccu = servers.reduce((x, s) => x + (s.p || 0), 0);
-  $('kCcu').textContent = fmt(ccu); $('kServers').textContent = servers.length ? `${servers.length} server${servers.length > 1 ? 's' : ''}` : '';
-  $('kHour').textContent = fmt(sales.filter(s => !s.test && t - s.t < 3600).reduce((x, s) => x + money(s), 0));
-  $('kAll').textContent = fmt(money(db.stats?.totals));
-
-  // the numbers, each against the days before
-  if (!METRICS[metric]) metric = 'sess';
-  for (const b of $('tiles').children) {
-    const k = b.dataset.m, m = METRICS[k], v = m.f(a), old = before && m.f(before), em = b.lastElementChild;
-    b.children[1].textContent = v == null ? '–' : m.show(v);
-    b.setAttribute('aria-pressed', k === metric);
-    em.className = '';
-    if (v == null) em.textContent = k === 'd1' ? 'needs a full day after' : 'no data';
-    else if (!old) em.textContent = ' ';
-    else if (w.partial) em.textContent = `${m.show(old)} ${versus}`;
-    else { const ch = Math.round((v / old - 1) * 100); em.textContent = ch ? `${ch > 0 ? '▲' : '▼'} ${Math.abs(ch)}% from ${m.show(old)}` : `same as before`; em.className = ch > 0 ? 'up' : ch < 0 ? 'down' : ''; }
-  }
-
-  // the picked number day by day (a single day is shown with the two weeks before it; long ranges go week by week)
-  const m = METRICS[metric], shown = tableDays(w).reverse(), weekly = shown.length > 92, groups = [];
-  for (let i = 0; i < shown.length; i += weekly ? 7 : 1) groups.push(shown.slice(i, i + (weekly ? 7 : 1)));
-  const pts = groups.map(g => { const x = agg(g); return { g, x, v: m.f(x) }; }), known = pts.filter(p => p.v != null);
-  const top = Math.max(...known.map(p => p.v), 0) || 1, best = known.reduce((x, p) => !x || p.v > x.v ? p : x, null);
-  $('tHead').textContent = `${m.name}, ${weekly ? 'week by week' : 'day by day'}`;
-  $('trend').innerHTML = pts.map(({ g, x, v }) => {
-    const name = (weekly ? 'Week of ' : '') + nice(g[0]), h = v == null ? 0 : v / top * 100, cls = g.at(-1) === today ? 'today' : w.wanted === 1 && g[0] !== w.from ? 'off' : '';
-    const tip = v == null ? 'no data' : m.show(v) + (metric === 'dau' ? ` · ${fmt(x.new)} new` : metric === 'sess' ? ` · ${fmt(x.sessions)} sessions` : metric === 'd1' ? ` of ${fmt(x.due)} new` : '');
-    const part = metric === 'dau' && x.dau ? Math.min(1, x.new / x.dau) : 0;
-    return `<div class="${metric === 'dau' && cls === 'today' ? '' : cls}" data-t="${esc(name)}: ${esc(tip)}">${v == null ? '' : part ? `<i style="height:${h * (1 - part)}%"></i><i class="b" style="height:${h * part}%"></i>` : `<i style="height:${h}%"></i>`}</div>`;
-  }).join('');
-  $('tA').textContent = shown.length ? nice(shown[0]) : ''; $('tB').textContent = shown.length ? shown.at(-1) === today ? 'today' : nice(shown.at(-1)) : '';
-  $('tLegend').style.display = metric === 'dau' ? '' : 'none';
-  $('tNote').textContent = !best ? 'No data for these dates yet.' : `Highest: ${m.show(best.v)} (${weekly ? 'week of ' : ''}${nice(best.g[0])}).`
-    + (shown.at(-1) === today ? ' Today isn’t finished' + (m.live ? ', and time only counts once a player leaves, so it reads low.' : '.') : '');
-
-  renderFunnels(w);
-
-  // best sellers + buyers. All time uses the running totals; other dates add up the loaded sales
-  const cut = Object.keys(db.sales || {}).length >= SALES_MAX && utcDay(Math.min(...Object.values(db.sales).map(s => s.t))) > w.from;
-  const sold = {}; for (const s of real) { const o = sold[s.item] ??= { g: 0, c: 0 }; o.g += s.gross || 0; o.c++; }
-  const list = Object.entries(span.k === 'all' ? db.stats?.items || {} : sold).sort((x, y) => (y[1].g || 0) - (x[1].g || 0)).slice(0, 10), tmax = Math.max(1, ...list.map(([, v]) => v.g || 0));
-  $('items').innerHTML = list.length ? list.map(([k, v]) => `<div><div>${esc(k)}<i style="width:${(v.g || 0) / tmax * 100}%"></i></div><span>${fmt(v.c)}× · ${fmt(mode === 'net' ? (v.g || 0) * .7 : v.g)} R$</span></div>`).join('') : '<p class="empty">Nothing sold in these dates.</p>';
-  $('iNote').textContent = cut ? `${span.k === 'all' ? 'Top buyers use' : 'These lists use'} your newest ${fmt(SALES_MAX)} sales only.` : '';
-  const who = {}; for (const s of real) { const o = who[s.uid ?? s.buyer] ??= { name: s.buyer, m: 0, c: 0 }; o.m += money(s); o.c++; }
-  const people = Object.values(who).sort((x, y) => y.m - x.m), again = people.filter(p => p.c > 1).length;
-  $('buyers').innerHTML = people.length ? `<p class="note" style="margin:0 0 4px">${fmt(people.length)} buyer${people.length > 1 ? 's' : ''}, ${pct(again, people.length)} bought more than once.</p>` + people.slice(0, 8).map(p => `<div><div>${esc(p.name)}</div><span>${fmt(p.c)}× · ${fmt(p.m)} R$</span></div>`).join('') : '<p class="empty">No buyers in these dates.</p>';
-
-  // players online through one day
-  const day = w.wanted === 1 ? w.from : today, slots = day === today ? db.ccu || {} : ccuPast[day] || {}, base = Math.floor(Date.parse(day + 'T00:00:00Z') / 1000 / 300);
-  const curveOf = (o, b) => Array.from({ length: 288 }, (_, i) => o[b + i] == null ? null : sum(o[b + i]));
-  const curve = curveOf(slots, base), cmax = Math.max(1, ...curve.map(v => v || 0));
-  $('kPeak').textContent = fmt(Math.max(ccu, ...curveOf(db.ccu || {}, Math.floor(Date.parse(today + 'T00:00:00Z') / 1000 / 300)).map(v => v || 0)));
-  $('cHead').textContent = curve.some(v => v != null) ? `Players online, ${day === today ? 'today' : nice(day)}: peak ${fmt(Math.max(...curve.map(v => v || 0)))}` : `Players online, ${day === today ? 'today' : nice(day)}: no data`;
-  $('ccu').innerHTML = curve.map((v, i) => `<div data-t="${String(Math.floor(i / 12)).padStart(2, '0')}:${String(i % 12 * 5).padStart(2, '0')} · ${v ?? '–'}"><i style="height:${(v || 0) / cmax * 100}%"></i></div>`).join('');
-
-  // retention
-  const coh = db.stats?.cohorts || {}, N = [1, 3, 7, 14, 30];
-  const todayN = Math.floor(t / 86400);
-  const dayN = d => Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
-  const avg = N.map(n => { let x = 0, b = 0; for (const [d, c] of Object.entries(coh)) if (dayN(d) + n < todayN && c.size) { x += c['d' + n] || 0; b += c.size; } return [n, x, b]; });
-  $('rKpis').innerHTML = avg.map(([n, x, b]) => `<div class="k"><small>Day ${n} retention</small><b>${pct(x, b)}</b><em>${b ? fmt(b) + ' players' : 'not enough days yet'}</em></div>`).join('');
-  $('rHead').textContent = avg[0][2] ? `Retention: ${pct(avg[0][1], avg[0][2])} of new players come back the next day` : 'Retention';
-  const rows = Object.entries(coh).filter(([, c]) => c.size).sort((x, b) => b[0] < x[0] ? -1 : 1).slice(0, 21);
-  $('cohorts').innerHTML = rows.length ? rows.map(([d, c]) => `<tr><td>${esc(d)}</td><td>${fmt(c.size)}</td>${N.map(n => {
-      const due = dayN(d) + n; if (due > todayN) return '<td></td>';
-      const v = (c['d' + n] || 0) / c.size;
-      return `<td class="h${due === todayN ? ' wip' : ''}" style="background:color-mix(in srgb,var(--em) ${Math.round(Math.min(1, v * 2) * 55)}%,transparent)">${pct(c['d' + n] || 0, c.size)}</td>`;
-    }).join('')}</tr>`).join('') : '<tr><td colspan="7" class="empty">The first cohort appears once new players join.</td></tr>';
-
-  // every day in numbers
-  const cols = ['dau', 'fresh', 'sess', 'time', 'visits', 'd1', 'made', 'conv', 'arp'];
-  $('dHead').innerHTML = '<th>Day</th>' + cols.map(k => `<th>${METRICS[k].name.replace(/ (per|a) day$|, per day$/, '')}</th>`).join('');
-  $('dRows').innerHTML = shown.slice().reverse().map(d => { const x = agg([d]); return `<tr><td>${d === today ? 'Today so far' : esc(d)}</td>${cols.map(k => { const v = METRICS[k].f(x); return `<td>${v == null ? '–' : METRICS[k].show(v)}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="${cols.length + 1}" class="empty">No data for these dates.</td></tr>`;
-
-  // feed
-  $('feed').innerHTML = inSpan.length ? inSpan.slice(0, 50).map(s => `<li class="${s._fresh ? 'new' : ''}">
-    <span class="amt">+${fmt(money(s))}</span>
-    <div><b>${esc(s.item)}</b>${s.test ? '<span class="tag">TEST</span>' : ''}${s.kind === 'pass' ? '<span class="tag">pass</span>' : s.kind === 'gift' ? '<span class="tag">gift</span>' : ''}${s.source === 'website' ? '<span class="tag">website</span>' : ''}<div class="who">${esc(s.buyer)} · ${fmt(s.gross)} R$ paid</div></div>
-    <span class="when" data-t="${+s.t}">${ago(s.t)}</span></li>`).join('') + (inSpan.length > 50 ? `<li class="empty" style="display:block">Showing the newest 50 of ${fmt(inSpan.length)}.</li>` : '') : '<li class="empty" style="display:block">No sales in these dates.</li>';
-  for (const s of sales) s._fresh = false;
+  const days = w.from === w.to ? nice(w.from) : `${nice(w.from < w.first ? w.first : w.from)} to ${nice(w.to)}`, have = w.list.filter(d => rowsOf(d)?.length);
+  $('note').textContent = (w.list.length ? `${days} (UTC).` : 'No data for these dates.')
+    + (w.list.length && w.list.length < w.wanted ? ` Tracking only started ${nice(w.first)}.` : '')
+    + (w.prev ? w.partial ? ' Today isn’t over, so compare with care.' : ` Compared with ${versus}.` : '')
+    + (missing ? ` Loading visits, ${missing} day${missing > 1 ? 's' : ''} to go.` : filtered() ? ` ${fmt(rowsIn(w.list).length)} visits match your filters.` : '')
+    + (!missing && have.length && have.length < w.list.length && (filtered() || page !== 'overview') ? ` Visit details only exist for ${have.length} of these ${w.list.length} days.` : '');
+  drawFilters(w);
+  ({ overview, dropoff, players, retention, money: moneyPage, rounds: roundsPage, economy, explore, servers, player, roblox })[page](w, versus, today);
 }
 
-// ---------- sample data for the preview ----------
-function makeDemo() {
-  const t = now(), items = [['2X COINS', 39, 'pass'], ['VIP', 79, 'pass'], ['LEGEND', 399, 'pass'], ['5 Hints', 19, 'product'], ['Skip', 9, 'product'], ['2,000 Coins', 49, 'product'], ['Royal Chest', 99, 'product'], ['Revive', 15, 'product']];
-  const names = ['blox_kid22', 'Ava', 'NoobMaster', 'pixelpanda', 'Zed', 'luna_xo'];
-  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const days = {}, cohorts = {}, itemsT = {}, funnels = {}, sold = {};
-  const sale = (it, at) => { const b = r(0, names.length * 12); return { t: at, item: it[0], kind: it[2], gross: it[1], net: Math.floor(it[1] * .7), uid: b, buyer: names[b % names.length] + (b >= names.length ? b : '') }; };
-  let G = 0, Nn = 0, C = 0;
-  for (let i = 44; i >= 0; i--) {
-    const d = utcDay(t - i * 86400), d0 = Date.parse(d + 'T00:00:00Z') / 1000, part = i === 0 ? (t % 86400) / 86400 : 1, grow = 1 + (44 - i) / 30;
-    const nw = Math.round(r(60, 110) * grow * part), dau = Math.round(nw + r(90, 160) * grow * part), c = Math.round(r(8, 20) * grow * part);
-    let g = 0; for (let k = 0; k < c; k++) { const it = items[r(0, items.length - 1)]; g += it[1]; itemsT[it[0]] ??= { g: 0, c: 0 }; itemsT[it[0]].g += it[1]; itemsT[it[0]].c++; sold['d' + i + '_' + k] = sale(it, d0 + Math.random() * 86400 * part); }
-    const sessions = Math.round(dau * 1.6);
-    days[d] = { g, n: Math.floor(g * .7), c, dau, new: nw, ret: dau - nw, sessions, playtime: sessions * r(600, 1100), payers: Math.round(c * .8) };
-    cohorts[d] = { size: nw }; [[1, .22], [3, .12], [7, .07], [14, .045], [30, .025]].forEach(([n, p]) => { if (i - n >= 0) cohorts[d]['d' + n] = Math.round(nw * p * (.8 + Math.random() * .4)); });
-    const steps = (list, rates, n) => Object.fromEntries(list.map(([k], j) => [k, Math.round(n * rates[j])]));
-    funnels[d] = { onboarding: steps(ONB, [1, .9, .7, .62, .55, .4, .37, .52, .45, .33, .3, .1, .01], nw), round: steps(RND, [1, .8, .65, .7], dau * 3), duel: steps(DUEL, [1, .8, .7, .4], dau), visit: steps(VISIT, [.3, .25, .15, .15, .1, .05], nw), modes: { Classic: { joined: dau * 2, quit: Math.round(dau * .4) }, Speed: { joined: dau, quit: Math.round(dau * .3) } } };
-    G += g; Nn += Math.floor(g * .7); C += c;
+function overview(w, versus, today) {
+  const a = agg(w.list), before = w.prev ? agg(w.prev) : null;
+  $('kpis').innerHTML = Object.entries(METRICS).map(([k, m]) => { const v = m.f(a); return `<button class="card kpi" data-m="${k}" aria-pressed="${k === metric}"><small>${m.name}</small><b>${v == null ? '–' : esc(m.show(v))}</b><em>${delta(m, v, before && m.f(before), w, versus)}</em></button>`; }).join('');
+
+  // the picked number day by day, with the days before underneath (a single day is shown with the two weeks before it)
+  const m = METRICS[metric], shown = tableDays(w).reverse(), weekly = shown.length > 92, step = weekly ? 7 : 1, pts = [], old = [];
+  for (let i = 0; i < shown.length; i += step) { pts.push(shown.slice(i, i + step)); if (w.prev && w.wanted > 1) old.push(w.prev.slice(i, i + step)); }
+  const v = pts.map(g => m.f(agg(g)));
+  $('tHead').textContent = `${m.name}, ${weekly ? 'week by week' : 'day by day'}`;
+  const best = v.reduce((b, x, i) => x != null && (b < 0 || x > v[b]) ? i : b, -1);
+  $('tNote').textContent = best < 0 ? '' : `Highest: ${m.show(v[best])}, ${weekly ? 'week of ' : ''}${nice(pts[best][0])}` + (shown.at(-1) === today ? '. Today isn’t finished' : '');
+  lines($('trend'), [{ name: old.length ? 'these dates' : m.name.toLowerCase(), v, c: O[0] }, ...(old.length ? [{ name: 'the days before', v: old.map(g => m.f(agg(g))), c: O[1] }] : [])], pts.map(g => nice(g[0])), m.show, { H: 260 });
+
+  // the month's goal is always the real calendar month, filters or not
+  const goal = store.get('goal', 10000), month = today.slice(0, 7), made = Object.entries(db.stats?.days || {}).filter(([d]) => d.startsWith(month)).reduce((s, [, o]) => s + money(o), 0);
+  const dayNow = +today.slice(8) - 1 + now() % 86400 / 86400, inMonth = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(), pace = dayNow > 0 ? made / dayNow * inMonth : 0, q = Math.min(1, made / goal), arc = Math.PI * 80;
+  $('goal').innerHTML = `<svg viewBox="0 0 200 112" style="display:block;max-width:280px;margin:0 auto" role="img" aria-label="${pct(made, goal)} of the goal"><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--o4)" stroke-width="22"/><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--o1)" stroke-width="22" stroke-dasharray="${q * arc} ${arc * 2}"/><text x="100" y="92" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink)">${pct(made, goal)}</text></svg>
+    <p style="text-align:center;margin:10px 0 14px">${made >= goal ? 'Goal reached.' : pace >= goal ? 'On pace to reach it.' : `At this pace the month ends at ${fmt(pace)} R$.`}</p><div class="g c2" style="margin:0;gap:2px;text-align:center"><div style="background:var(--wash);padding:9px;border-radius:9px 0 0 9px"><div class="sub">Goal</div><b>${fmt(goal)} R$</b></div><div style="background:var(--wash);padding:9px;border-radius:0 9px 9px 0"><div class="sub">Made (${mode})</div><b>${fmt(made)} R$</b></div></div>`;
+
+  const rows = rowsIn(w.list), c = groupBy(rows, 'country');
+  $('oCountry').innerHTML = hbars(c.slice(0, 6).map(([k, l]) => [labelOf('country', k), l.length / rows.length, pct(l.length, rows.length), `${fmt(l.length)} visits, ${minSec(GROUP.avg.f(l))} average`]));
+  const x = funnelsFor(w.list), on = x.f.onboarding || {};
+  $('oSteps').innerHTML = on.Joined ? [0, 2, 4, 6, 7, 8].map(i => stepHtml(i, on, i === x.worst, 'data-go="dropoff"')).join('') : NOROWS;
+  $('leaks').innerHTML = leakHtml(x);
+  const from = groupBy(rows, 'from');
+  $('oFrom').innerHTML = rows.length ? `<div class="seg">${from.map(([k, l], i) => `<i style="flex:${l.length};background:${O[Math.min(i, 4)]}" data-t="${esc(labelOf('from', k) + '\n' + pct(l.length, rows.length))}"></i>`).join('')}</div><div class="lgd">${from.map(([k, l], i) => `<div><i style="background:${O[Math.min(i, 4)]}"></i><span>${esc(labelOf('from', k))}</span><b>${pct(l.length, rows.length)}</b></div>`).join('')}</div>` : NOROWS;
+  donut($('oDevice'), groupBy(rows, 'device').map(([k, l]) => [labelOf('device', k), l.length]), 'Visits');
+  const cols = Object.entries(METRICS).map(([, m]) => [m.name.replace(/ (per|a) day$|, per day$/, ''), r => m.f(r.a), m.show]);
+  table('daysT', [['Day', r => r.d, d => d === today ? 'Today so far' : d], ...cols], shown.slice().reverse().map(d => ({ d, a: agg([d]) })));
+}
+const leakHtml = x => { const l = leaks(x); return l.length ? l.map(l => `<li><b>${pct(l.share, 1)}</b><div><strong>${esc(l.title)}</strong><p class="sub">${esc(l.text)} From ${fmt(l.base)}${l.base < 100 ? ', a small sample' : ''}.</p></div></li>`).join('') : `<li style="display:block" class="empty">Not enough drop-off data for these dates and filters yet (it needs at least ${MIN} players).</li>`; };
+function stepHtml(i, on, worst, attr) {
+  const [k, name] = ONB[i], v = on[k] || 0, lost = i ? (on[ONB[i - 1][0]] || 0) - v : 0;
+  return `<button class="${worst ? 'worst' : ''}" ${attr} data-t="${esc(`${fmt(v)} of ${fmt(on.Joined)} new players${lost > 0 ? `\n${fmt(lost)} fewer than the step before` : ''}`)}"><span class="h"><small>${esc(name)}</small><b>${fmt(v)}</b><span class="pill ${worst ? 'down' : 'flat'}">${pct(v, on.Joined)}</span></span><span class="b"><i style="height:${Math.min(100, v / on.Joined * 100)}%"></i></span></button>`;
+}
+
+const furthest = r => { let f = -1; ONB.forEach(([k], i) => { if (r.ob?.[k] != null) f = i; }); return f; };
+const splitOptions = (id, dims, now) => { const s = $(id); if (!s.options.length) { s.innerHTML = dims.map(d => `<option value="${d}">${DIMS[d].name}</option>`).join(''); s.value = now; s.onchange = render; } return s.value; };
+function dropoff(w) {
+  const x = funnelsFor(w.list), { f, worst, lost } = x, on = f.onboarding || {}, rows = rowsIn(w.list), fresh = rows.filter(r => r.n);
+  $('fHead').textContent = worst > 0 && on.Joined ? `${pct(lost, on.Joined)} of new players are lost before “${ONB[worst][1]}”, the biggest drop` : 'New players, step by step';
+  if (step == null || !ONB[step]) step = worst > 0 ? worst - 1 : 0;
+  $('fSteps').innerHTML = on.Joined ? ONB.map((_, i) => stepHtml(i, on, i === worst, `data-step="${i}" aria-pressed="${i === step}"`)).join('') : NOROWS;
+
+  // who stopped at the picked step
+  const here = fresh.filter(r => furthest(r) === step), name = ONB[step][1], after = here.map(r => r.s - (r.ob[ONB[step][0]] || 0)), took = fresh.filter(r => r.ob?.[ONB[step][0]] != null).map(r => r.ob[ONB[step][0]]);
+  const over = dim => { const all = groupBy(fresh, dim).filter(([, l]) => l.length >= MIN), base = here.length / fresh.length; return all.map(([k, l]) => [k, count(l, r => furthest(r) === step) / l.length, l.length]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, s, n]) => [labelOf(dim, k), s, asPct(s), `${asPct(s)} of ${fmt(n)} new players stop here\nEveryone: ${asPct(base)}`, n < THIN]); };
+  $('fDetail').innerHTML = `<div class="top"><h2>Players who got no further than “${esc(name)}”</h2></div>` + (here.length ? `<div class="g c3" style="gap:10px"><div><small class="sub">Stopped here</small><div style="font-size:22px;font-weight:700">${fmt(here.length)}</div><span class="sub">${pct(here.length, fresh.length)} of new players</span></div><div><small class="sub">Half reach it within</small><div style="font-size:22px;font-weight:700">${minSec(median(took))}</div><span class="sub">after joining</span></div><div><small class="sub">Half are gone</small><div style="font-size:22px;font-weight:700">${minSec(median(after))}</div><span class="sub">after this step</span></div></div>
+    <div class="g c2" style="margin:0"><div><h3>Most likely to stop here, by device</h3><div class="hb">${hbars(over('device'), '<p class="empty">Too few players per device.</p>')}</div></div><div><h3>By country</h3><div class="hb">${hbars(over('country'), '<p class="empty">Too few players per country.</p>')}</div></div></div>` : fresh.length ? '<p class="empty">Nobody stopped at this step in these dates.</p>' : NOROWS);
+
+  const mins = Array.from({ length: 31 }, (_, i) => i), stay = l => l.length ? mins.map(m => count(l, r => r.s >= m * 60) / l.length) : mins.map(() => null), back = rows.filter(r => !r.n && r.w !== 'loading');
+  lines($('fCurve'), [{ name: 'new players', v: stay(fresh), c: O[0] }, { name: 'returning players', v: stay(back), c: O[1] }], mins.map(m => m + ' min'), asPct, { area: false, top: 1 });
+
+  const dim = splitOptions('fSplit', Object.keys(DIMS).filter(d => !['type', 'day', 'hour', 'last', 'length', 'where'].includes(d)), 'device');
+  const reach = (l, i) => share(count(l, r => r.ob?.[ONB[i][0]] != null), l.length);
+  const groups = groupBy(fresh, dim).slice(0, 14).map(([k, l]) => ({ k, l }));
+  if (groups.length) groups.unshift({ k: null, l: fresh });
+  table('fSplitT', [[DIMS[dim].name, r => r.k == null ? 'Everyone' : labelOf(dim, r.k)], ['New players', r => r.l.length, fmt], ...ONB.slice(1).map(([, n], i) => [n, r => reach(r.l, i + 1), asPct, false, v => v]), ['Average visit', r => GROUP.avg.f(r.l), minSec]], groups, { cls: r => r.l.length < THIN ? 'thin' : '' });
+
+  const left = groupBy(rows, 'where'), last = groupBy(rows, 'last'), all = rows.length || 1;
+  $('fWhere').innerHTML = hbars(left.map(([k, l]) => [labelOf('where', k), l.length / all, pct(l.length, all), `${fmt(l.length)} visits`]));
+  $('fLast').innerHTML = hbars(last.slice(0, 9).map(([k, l]) => [k, l.length / all, pct(l.length, all), `${fmt(l.length)} visits\nHalf left within ${minSec(median(l.map(r => r.xs || 0)))} of it`]));
+  $('fVisit').innerHTML = sum(f.visit) ? hbars(VISIT.map(([k, n]) => [n, (f.visit[k] || 0) / sum(f.visit), pct(f.visit[k] || 0, sum(f.visit)), `${fmt(f.visit[k])} new players`])) : NOROWS;
+  $('fRound').innerHTML = funnelBars(RND, f.round, f.round?.Joined);
+  $('fDuel').innerHTML = funnelBars(DUEL, f.duel, f.duel?.Waiting || f.duel?.Started);
+  $('fGifts').innerHTML = funnelBars(GIFTS, f.gifts, f.gifts?.m1);
+  $('fBuy').innerHTML = rows.length ? funnelBars([['a', 'Visits'], ['b', 'Opened a Robux window'], ['c', 'Bought something']], { a: rows.length, b: count(rows, r => r.pr), c: count(rows, r => r.rb) }, rows.length) : NOROWS;
+}
+
+function groupTable(id, dim, rows, metrics) {
+  table(id, [[DIMS[dim].name, r => labelOf(dim, r.k)], ...metrics.map(k => [GROUP[k].name, r => GROUP[k].f(r.l), GROUP[k].show])], groupBy(rows, dim).slice(0, 60).map(([k, l]) => ({ k, l })), { cls: r => r.l.length < THIN ? 'thin' : '' });
+}
+function players(w) {
+  const rows = rowsIn(w.list), dim = splitOptions('pSplit', Object.keys(DIMS).filter(d => d !== 'day'), 'country');
+  groupTable('pT', dim, rows, ['visits', 'players', 'fresh', 'avg', 'med', 'short', 'first', 'rounds', 'quit', 'perv', 'buys']);
+  const dist = (id, d) => { const g = groupBy(rows, d); $(id).innerHTML = hbars(g.map(([k, l]) => [labelOf(d, k), l.length / rows.length, pct(l.length, rows.length), `${fmt(l.length)} visits`])); };
+  dist('pLen', 'length'); dist('pExp', 'exp');
+  const grid = Array.from({ length: 7 }, () => Array(24).fill(0)); for (const r of rows) grid[weekOf(r)][hourOf(r)]++;
+  const top = Math.max(1, ...grid.flat());
+  $('pHeat').innerHTML = rows.length ? grid.map((h, d) => `<span>${WEEK[d]}</span>` + h.map((n, i) => `<i style="background:color-mix(in srgb,var(--o1) ${Math.round(n / top * 100)}%,var(--o5))" data-t="${WEEK[d]} ${String(i).padStart(2, '0')}:00\n${fmt(n)} visits"></i>`).join('')).join('') + '<span></span>' + Array.from({ length: 24 }, (_, i) => `<span style="text-align:center">${i % 3 ? '' : i}</span>`).join('') : NOROWS;
+}
+
+function retention(w, versus, today) {
+  const N = [1, 3, 7, 14, 30], coh = db.stats?.cohorts || {}, own = filtered(), usable = Object.keys(picked).filter(k => DIMS[k].first), ignored = Object.keys(picked).filter(k => !DIMS[k].first);
+  const list = w.list, one = n => { if (own) return comeBack(list, n); let back = 0, due = 0; for (const d of list) if (coh[d]?.size && addDays(d, n) < today) { back += coh[d]['d' + n] || 0; due += coh[d].size; } return { back, due }; };
+  $('rKpis').innerHTML = [1, 3, 7, 30].map(n => { const { back, due } = one(n); return kpi(`Come back on day ${n}`, pct(back, due), due ? `of ${fmt(due)} new players` : 'not enough days yet'); }).join('');
+  const curve = Array.from({ length: 30 }, (_, i) => { const r = comeBack(list, i + 1); return r.due >= MIN ? r.back / r.due : null; });
+  lines($('rCurve'), [{ name: 'come back', v: curve, c: O[0] }], curve.map((_, i) => 'Day ' + (i + 1)), p1);
+  const dim = splitOptions('rSplit', Object.keys(DIMS).filter(d => DIMS[d].first), 'device'), first = DIMS[dim].first;
+  const size = {}; for (const d of list) for (const r of rowsOf(d) || []) if (r.n && r.f && firstPass(r)) bump(size, first(r));
+  table('rSplitT', [[DIMS[dim].name, r => labelOf(dim, r.k)], ['New players', r => r.n, fmt], ...N.map(n => ['Day ' + n, r => { const x = r['x' + n] ??= comeBack(list, n, v => first(v) === r.k); return x.due ? x.back / x.due : null; }, p1, false, v => v * 2])], Object.entries(size).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => ({ k, n })), { cls: r => r.n < THIN ? 'thin' : '' });
+  const days = list.slice().reverse().map(d => ({ d, n: own ? comeBackSize(d) : coh[d]?.size || 0 })).filter(r => r.n);
+  table('cohT', [['First played', r => r.d], ['New', r => r.n, fmt], ...N.map(n => ['Day ' + n, r => { if (addDays(r.d, n) >= today) return null; if (own) { const x = comeBack([r.d], n); return x.due ? x.back / x.due : null; } return (coh[r.d]['d' + n] || 0) / r.n; }, p1, false, v => v * 2])], days);
+  $('rNote').textContent = `Day N = the share of that day’s new players who came back exactly N days later. A day only counts once it is over.${usable.length ? ' Device and arrival mean the player’s first visit.' : ''}${ignored.length ? ` Not used here: ${ignored.map(k => DIMS[k].name.toLowerCase()).join(', ')}, because it changes from visit to visit.` : ''}`;
+}
+const comeBackSize = d => count(rowsOf(d) || [], r => r.n && r.f && firstPass(r));
+
+function moneyPage(w, versus) {
+  const rows = rowsIn(w.list), a = agg(w.list), before = w.prev ? agg(w.prev) : null, own = filtered();
+  const card = k => { const m = METRICS[k], v = m.f(a); return kpi(m.name, v == null ? '–' : m.show(v), delta(m, v, before && m.f(before), w, versus)); };
+  const spent = a.payers ? money(a) / a.payers : null;
+  $('mKpis').innerHTML = card('made') + card('conv') + card('arp') + kpi('Robux per buyer a day', spent == null ? '–' : fmt(spent) + ' R$', `${fmt(a.c)} sales`);
+  const it = {}; for (const r of rows) for (const [k, v] of Object.entries(r.pr || {})) { const o = it[k] ??= { k, s: 0, b: 0, v: 0 }; o.s += v.s || 0; o.b += v.b || 0; o.v++; }
+  table('itemT', [['Item', r => r.k], ['Opened', r => r.s, fmt], ['Bought', r => r.b, fmt], ['Opened → bought', r => share(r.b, r.s), p1, false, v => v * 2], ['Visits that opened it', r => r.v, fmt]], Object.values(it).sort((x, y) => y.s - x.s), { cls: r => r.s < THIN ? 'thin' : '', none: 'No Robux windows opened in these dates.' });
+  // sales with a buyer's name can't be filtered by device or country (rows carry no names), so those lists follow the dates only
+  const sales = listOf(db).filter(s => { const d = utcDay(s.t); return d >= w.from && d <= w.to; }), real = sales.filter(s => !s.test), sold = {};
+  if (own) for (const r of rows) for (const [k, v] of Object.entries(r.rb || {})) { const o = sold[k] ??= { g: 0, c: 0 }; o.g += v.g || 0; o.c += v.c || 0; }
+  else if (span.k === 'all') Object.assign(sold, db.stats?.items); else for (const s of real) { const o = sold[s.item] ??= { g: 0, c: 0 }; o.g += s.gross || 0; o.c++; }
+  const best = Object.entries(sold).sort((x, y) => (y[1].g || 0) - (x[1].g || 0)).slice(0, 10), top = Math.max(1, ...best.map(([, v]) => v.g || 0));
+  $('mSold').innerHTML = hbars(best.map(([k, v]) => [k, (v.g || 0) / top, fmt(cut(v.g || 0)) + ' R$', `${fmt(v.c)} sold`]), '<p class="empty">Nothing sold in these dates.</p>');
+  const who = {}; for (const s of real) { const o = who[s.uid ?? s.buyer] ??= { name: s.buyer, m: 0, c: 0 }; o.m += money(s); o.c++; }
+  const people = Object.values(who).sort((x, y) => y.m - x.m), pt = people[0]?.m || 1;
+  $('mBuyers').innerHTML = hbars(people.slice(0, 10).map(p => [p.name, p.m / pt, fmt(p.m) + ' R$', `${fmt(p.c)} purchases`]), '<p class="empty">No buyers in these dates.</p>') + (people.length ? `<p class="sub">${fmt(people.length)} buyers, ${pct(count(people, p => p.c > 1), people.length)} bought more than once.${own ? ' This list ignores your filters.' : ''}</p>` : '');
+  $('iNote').textContent = !own && Object.keys(db.sales || {}).length >= SALES_MAX && utcDay(Math.min(...Object.values(db.sales).map(s => s.t))) > w.from ? `${span.k === 'all' ? 'Top buyers use' : 'These lists use'} your newest ${fmt(SALES_MAX)} sales only.` : '';
+  const newest = listOf(db); // always the live feed, whatever dates are picked
+  $('feed').innerHTML = newest.length ? newest.slice(0, 50).map(s => `<li class="${s._fresh ? 'new' : ''}"><span class="amt">+${fmt(money(s))}</span><div>${esc(s.item)}${s.test ? ' <span class="pill flat">TEST</span>' : ''}${s.kind === 'pass' || s.kind === 'gift' ? ` <span class="pill flat">${s.kind}</span>` : ''}${s.source === 'website' ? ' <span class="pill flat">website</span>' : ''}<div class="sub">${esc(s.buyer)} paid ${fmt(s.gross)} R$</div></div><span class="sub">${ago(s.t)}</span></li>`).join('') : '<li class="empty" style="display:block">No sales yet.</li>';
+  for (const s of newest) s._fresh = false;
+}
+
+const none = (rows, html) => rows.length ? html.replace(NOROWS, '<p class="empty">Nothing like this happened in these dates.</p>') : html;
+function roundsPage(w) {
+  const rows = rowsIn(w.list), m = {};
+  for (const r of rows) for (const [k, v] of inModes(r)) { const o = m[k] ??= { k, j: 0, w: 0, s: 0, f: 0, q: 0, n: 0, win: 0, words: 0 }; for (const x in v) o[x] = (o[x] || 0) + v[x]; }
+  table('modeT', [['Mode', r => MODES[r.k] || r.k], ['Seats', r => r.j, fmt], ['Typed something', r => share(r.w, r.j), p1], ['Got a word right', r => share(r.s, r.j), p1], ['Stayed to results', r => share(r.f, r.j), p1], ['Left halfway', r => share(r.q, r.j), p1, false, v => v * 2], ['Won', r => share(r.win, r.n), p1], ['Words right per round', r => share(r.words, r.n), d1]], Object.values(m).sort((a, b) => b.j - a.j), { cls: r => r.j < THIN ? 'thin' : '' });
+  const dr = {}, ev = {}, wait = rows.filter(r => r.r1 != null && !r.n), wg = {};
+  for (const r of rows) { for (const [k, n] of Object.entries(r.dr || {})) bump(dr, k, n); for (const [k, n] of Object.entries(r.ev || {})) if (!/^Playtime gift/.test(k)) bump(ev, k, n); }
+  $('gDuel').innerHTML = none(rows, tally(dr, k => { const [a, b] = k.split('_'); return `${cap(b || a)} against ${{ ai: 'the AI', player: 'a player', online: 'an online player' }[a] || a}`; }));
+  for (const r of wait) bump(wg, inBucket(WAIT, r.r1));
+  $('gWait').innerHTML = hbars(wait.length ? WAIT.map(([, n]) => [n, (wg[n] || 0) / wait.length, pct(wg[n] || 0, wait.length), `${fmt(wg[n])} returning visits`]) : []) + (wait.length ? `<p class="sub">Returning players. Half are in a round within ${minSec(median(wait.map(r => r.r1)))}.</p>` : '');
+  $('gEv').innerHTML = none(rows, tally(ev, k => k.replace(/([a-z])([A-Z])/g, '$1 $2')));
+}
+
+function economy(w) {
+  const rows = rowsIn(w.list).filter(r => r.w !== 'loading'), i = {}, o = {}, bal = {};
+  for (const r of rows) { sumInto(i, r.ci); sumInto(o, r.co); bump(bal, inBucket(BAL, r.cb || 0)); }
+  const a = sum(i), b = sum(o), n = rows.length;
+  $('eKpis').innerHTML = kpi('Coins earned', fmt(a), n ? `${fmt(a / n)} per visit` : '') + kpi('Coins spent', fmt(b), n ? `${fmt(b / n)} per visit` : '') + kpi('Spent of what was earned', pct(b, a), 'near 100% = coins keep their value') + kpi('Visits that spend coins', pct(count(rows, r => r.co), n), '');
+  const names = { RoundPay: 'Playing rounds', Quest: 'Quests', Gift: 'Playtime gifts', BossReward: 'Intro boss', PracticeReward: 'Intro reward', WordIndex: 'Word collection' };
+  $('eIn').innerHTML = none(rows, tally(i, k => names[k] || k)); $('eOut').innerHTML = none(rows, tally(o, k => k.replace(/_/g, ' '), fmt, 12));
+  $('eBal').innerHTML = hbars(n ? BAL.map(([, k]) => [k + ' coins', (bal[k] || 0) / n, pct(bal[k] || 0, n), `${fmt(bal[k])} visits`]) : []);
+}
+
+function explore(w) {
+  const pickM = $('xM'), rows = rowsIn(w.list);
+  if (!pickM.options.length) { pickM.innerHTML = Object.entries(GROUP).map(([k, g]) => `<option value="${k}">${g.name}</option>`).join(''); pickM.value = 'avg'; pickM.onchange = render; $('xB').innerHTML = '<option value="">nothing else</option>'; $('xB').insertAdjacentHTML('beforeend', Object.entries(DIMS).map(([k, d]) => `<option value="${k}">${d.name}</option>`).join('')); $('xB').onchange = render; }
+  const g = GROUP[pickM.value], A = splitOptions('xA', Object.keys(DIMS), 'device'), B = $('xB').value === A ? '' : $('xB').value;
+  $('xHead').textContent = `${g.name} by ${DIMS[A].name.toLowerCase()}${B ? ` and ${DIMS[B].name.toLowerCase()}` : ''}`;
+  const list = groupBy(rows, A).map(([k, l]) => ({ k, l, v: g.f(l) })), top = Math.max(...list.map(r => r.v || 0), 0) || 1, ordered = DIMS[A].order || DIMS[A].sort;
+  const show = (ordered ? list : list.slice().sort((a, b) => (b.v || 0) - (a.v || 0))).slice(0, 31);
+  $('xBars').innerHTML = hbars(show.map(r => [labelOf(A, r.k), (r.v || 0) / top, r.v == null ? '–' : g.show(r.v), `From ${fmt(r.l.length)} visits`, r.l.length < THIN]));
+  const cols = B ? groupBy(rows, B).slice(0, 12).map(e => e[0]) : [];
+  const cells = new Map(); if (B) for (const r of list) cells.set(r.k, new Map(groupBy(r.l, B)));
+  table('xT', [[DIMS[A].name, r => labelOf(A, r.k)], ['Visits', r => r.l.length, fmt], [B ? 'All' : g.name, r => r.v, g.show], ...cols.map(c => [labelOf(B, c), r => { const l = cells.get(r.k).get(c); return l ? g.f(l) : null; }, g.show, false, v => v / top])], list, { cls: r => r.l.length < THIN ? 'thin' : '' });
+}
+
+// ---------- live servers + player lookup (names: owner only, the view password can't read /owner) ----------
+let owner = { servers: null, days: {} };
+const OWNER_ONLY = '<p class="empty">Names are only shown to the owner. Press Connection and connect with the database secret to see them.</p>';
+async function pollServers() { if (demo || !isOwner() || page !== 'servers' || document.hidden) return; const c = conn; try { const s = await get('owner/servers'); if (c === conn) { owner.servers = s || {}; render(); } } catch {} }
+setInterval(pollServers, 30000);
+const STATES = { Waiting: 'Waiting for players', Intermission: 'Between rounds', Countdown: 'Starting', Playing: 'Playing', Gap: 'Playing', Results: 'Results' };
+function servers(w, versus, today) {
+  const t = now(), list = Object.entries(db.live?.servers || {}).map(([id, s]) => ({ id, ...s })).filter(s => t - s.t < 90).sort((a, b) => b.p - a.p), ccu = total(list, s => s.p);
+  const slots = db.ccu || {}, base = Math.floor(dayN(today) * 288), curve = (o, b) => Array.from({ length: 288 }, (_, i) => o?.[b + i] == null ? null : sum(o[b + i])), c = curve(slots, base), y = curve(ccuPast[addDays(today, -1)], base - 288);
+  const sales = listOf(db).filter(s => !s.test && t - s.t < 3600);
+  $('sKpis').innerHTML = kpi('Playing now', fmt(ccu), `${list.length} server${list.length === 1 ? '' : 's'}`) + kpi('Peak today', fmt(Math.max(ccu, ...c.map(v => v || 0))), '') + kpi('Players per server', list.length ? d1(ccu / list.length) : '–', '') + kpi('Robux in the last hour', fmt(total(sales, money)) + ' R$', `${sales.length} sale${sales.length === 1 ? '' : 's'}`);
+  table('sT', [['Server', r => r.id], ['Players', r => r.p, fmt], ['Doing', r => STATES[r.st] || r.st, null, true], ['Mode', r => /Playing|Gap|Countdown|Results/.test(r.st) ? MODES[r.m] || r.m : null, null, true], ['Word', r => /Playing|Gap/.test(r.st) ? r.wi : null], ['Still in (bots too)', r => /Playing|Gap/.test(r.st) && r.of ? r.al : null], ['Open for', r => r.up ? t - r.up : null, minSec], ['Ping', r => r.pg, v => v + ' ms'], ['Server speed', r => r.fps, v => v + ' fps'], ['Kind', r => r.k, cap, true], ['Version', r => r.v, v => 'v' + v]], list, { cls: r => 'pick' + (r.id === serverPick ? ' sel' : ''), attr: r => `data-server="${esc(r.id)}" tabindex="0"`, none: 'No servers open right now.' });
+  if (!list.some(s => s.id === serverPick)) serverPick = list[0]?.id ?? null;
+  const on = Object.entries(owner.servers?.[serverPick] || {}).map(([u, p]) => ({ u, ...p }));
+  $('sWho').innerHTML = `<div><h2 style="margin-bottom:12px">${serverPick ? `On server ${esc(serverPick)}` : 'On this server'}</h2>${isOwner() ? '<div class="scroll"><table id="whoT"></table></div>' : OWNER_ONLY}</div>`;
+  if (isOwner()) table('whoT', [['Player', r => r.n], ['Here for', r => t - r.t, minSec], ['Last thing they did', r => r.x, null, true], ['Device', r => r.d, cap, true], ['Country', r => r.c, regionName, true], ['New', r => r.nw ? 'Yes' : 'No', null, true], ['Rounds before', r => r.lv, fmt], ['Coins', r => r.cb, fmt]], on, { cls: () => 'pick', attr: r => `data-player="${esc(r.u)}" tabindex="0"`, none: owner.servers ? 'Nobody on this server.' : 'Loading…' });
+  $('cHead').textContent = `Players online today${y.some(v => v != null) ? ', against yesterday' : ''}`;
+  const s = c.map((_, i) => i).filter(i => i % 3 === 0), at = o => s.map(i => { const v = o.slice(i, i + 3).filter(x => x != null); return v.length ? Math.max(...v) : null; });
+  lines($('ccu'), [{ name: 'today', v: at(c), c: O[0] }, ...(y.some(v => v != null) ? [{ name: 'yesterday', v: at(y), c: O[1] }] : [])], s.map(i => `${String(Math.floor(i / 12)).padStart(2, '0')}:${String(i % 12 * 5).padStart(2, '0')}`), fmt, { area: false });
+}
+
+let person = null;
+async function lookUp(q) {
+  q = q.trim().replace(/^@/, ''); const msg = $('pMsg'); if (!q) return;
+  if (!isOwner()) { msg.textContent = 'Only the owner can look players up. Press Connection and connect with the database secret.'; return; }
+  msg.textContent = 'Looking…'; person = null; render();
+  try {
+    let id = q;
+    if (!/^\d+$/.test(q)) { if (!/^\w{3,20}$/.test(q)) { msg.textContent = 'That is not a Roblox username. Use the @name, not the display name.'; return; } id = demo ? owner.names[q.toLowerCase()] : await get('owner/names/' + q.toLowerCase()); }
+    const p = id && (demo ? owner.people[id] : await get('owner/players/' + id));
+    if (!p) { msg.textContent = `No visits by “${q}” since player tracking started.`; return; }
+    person = { id, ...p }; msg.textContent = '';
+  } catch (e) { msg.textContent = e.message === '401' ? 'The database refused. Connect with the secret, not the password.' : 'Could not load that player. Try again.'; }
+  render();
+}
+function player(w, versus, today) {
+  const t = now();
+  if (isOwner() && !owner.days[today] && !owner.wait) { owner.wait = true; const o = owner; get('owner/days/' + today).then(v => { o.days[today] = v || {}; }, () => { o.days[today] = {}; }).finally(() => { setTimeout(() => { o.wait = false; }, 1000); render(); }); }
+  $('pDayH').textContent = 'Finished visits today';
+  if (isOwner()) table('pDay', [['Player', r => r.n], ['Joined', r => r.t, ago], ['Stayed', r => r.s, minSec], ['First visit', r => r.nw ? 'Yes' : 'No', null, true], ['Last thing they did', r => r.x, null, true]], Object.values(owner.days[today] || {}).sort((a, b) => b.t - a.t).slice(0, 200), { cls: () => 'pick', attr: r => `data-player="${esc(r.u)}" tabindex="0"`, none: 'No finished visits yet today.' });
+  else $('pDay').innerHTML = `<tbody><tr><td style="white-space:normal">${OWNER_ONLY}</td></tr></tbody>`;
+  if (!person) { $('pOut').innerHTML = ''; return; }
+  const i = person.info || {}, vis = Object.values(person.visits || {}).sort((a, b) => b.t - a.t), buys = listOf(db).filter(s => String(s.uid) === String(person.id)), f = vis.reduce((m, r) => { for (const k in r.ob || {}) m[k] = 1; return m; }, {}), got = ONB.filter(([k]) => f[k]);
+  const pair = (n, v) => v == null || v === '' ? '' : `<div class="l" style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="sub">${n}</span><b style="font-weight:600;text-align:end">${esc(v)}</b></div>`;
+  $('pOut').innerHTML = `<div class="g c4">${kpi(i.dn || i.n || 'Player', '@' + (i.n || person.id), `ID ${esc(person.id)}`)}${kpi('Last visit', vis[0] ? ago(vis[0].t) : '–', `${fmt(vis.length)} visits on record`)}${kpi('Average visit', vis.length ? minSec(GROUP.avg.f(vis)) : '–', i.playtime ? `${minSec(i.playtime)} in total` : '')}${kpi('Robux spent', fmt(total(buys, s => s.gross)) + ' R$', `${buys.length} purchase${buys.length === 1 ? '' : 's'} in the loaded sales`)}</div>
+    <div class="g c3"><div class="card"><div class="top"><h2>Profile</h2></div>${pair('First played', i.first ? nice(utcDay(i.first * 86400)) : null)}${pair('Country', i.c && regionName(i.c))}${pair('Language', i.l && langName(i.l))}${pair('Device', i.d && cap(i.d))}${pair('First arrived by', i.fo && (ORIGINS[i.fo] || i.fo))}${pair('Passes', i.passes)}${pair('Daily streak', i.daily)}</div>
+    <div class="card"><div class="top"><h2>Progress</h2></div>${pair('Rounds played', i.played != null ? fmt(i.played) : null)}${pair('Rounds won', i.played ? `${fmt(i.wins)} (${pct(i.wins, i.played)})` : null)}${pair('Words right', i.solved != null ? fmt(i.solved) : null)}${pair('Best win streak', i.bestWinStreak)}${pair('Coins now', i.coins != null ? fmt(i.coins) : null)}${pair('Coins earned ever', i.earned != null ? fmt(i.earned) : null)}${pair('Pets', i.pets)}${pair('Crates opened', i.crates)}</div>
+    <div class="card"><div class="top"><h2>Bought with Robux</h2></div>${buys.length ? buys.slice(0, 12).map(s => pair(esc(s.item), `${fmt(s.gross)} R$, ${ago(s.t)}`)).join('') : '<p class="empty">Nothing in the loaded sales.</p>'}${got.length ? `<p class="sub" style="margin-top:12px">Got as far as “${esc(got.at(-1)[1])}” in the new player steps.</p>` : ''}</div></div>
+    <div class="card" style="margin-bottom:18px"><div class="top"><h2>Every visit</h2><button class="btn" data-csv="visT">Download CSV</button></div><div class="scroll"><table id="visT"></table></div></div>`;
+  table('visT', [['When', r => r.t, v => new Date(v * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })], ['Stayed', r => r.s, minSec], ['Rounds', r => rounds(r, 'j'), fmt], ['Won', r => rounds(r, 'win'), fmt], ['Words right', r => rounds(r, 'words'), fmt], ['Coins earned', r => sum(r.ci), fmt], ['Robux', r => robux(r), fmt], ['Device', r => r.d, cap, true], ['Arrived by', r => r.o, v => ORIGINS[v] || v, true], ['Left', r => r.w, v => WHERE[v] || v, true], ['Last thing they did', r => r.x, null, true]], vis);
+}
+
+// ---------- Roblox's own numbers (tools/pull-roblox-analytics.mjs puts them in /stats/roblox) ----------
+const RBX = { DailyActiveUsers: ['Players per day', fmt], Visits: ['Visits', fmt], AverageSessionLengthMinutes: ['Average visit', v => d1(v) + ' min'], AveragePlayTimeMinutesPerDAU: ['Playtime per player', v => d1(v) + ' min'], ForwardD1Retention: ['Day 1 retention', 'pct'], ForwardD7Retention: ['Day 7 retention', 'pct'], ForwardD30Retention: ['Day 30 retention', 'pct'], DailyRevenue: ['Revenue', v => fmt(v) + ' R$'], PayingUsers: ['Paying players', fmt], PayingUsersCVR: ['Players who pay', 'pct'], AverageRevenuePerUser: ['Robux per player', v => v.toFixed(2)], UniqueUsersWithImpressions: ['Saw your game', fmt], UniqueUsersWithClicks: ['Opened its page', fmt], UniqueUsersWithPlaySessions: ['Played', fmt], PeakConcurrentPlayers: ['Most players at once', fmt], ClientCrashRate15m: ['Crash rate', 'pct'], ClientFpsAvg: ['Player frame rate', v => d1(v) + ' fps'], ServerFrameRateAvg: ['Server frame rate', v => d1(v) + ' fps'] };
+const RSPLIT = { AcquisitionSource: 'Where players find you', Country: 'By country', Platform: 'By device', AgeGroupV2: 'By age', RevenueSource: 'Where Robux comes from' };
+let rbxM = 'DailyActiveUsers';
+function roblox() {
+  const x = db.stats?.roblox;
+  if (!x?.days) { $('rbx').innerHTML = `<div class="card" style="max-width:720px"><h2>Connect Roblox’s own analytics</h2><p class="sub" style="margin:8px 0 14px">This adds what game servers can’t see: how many people saw your game, how many clicked, age groups, crash rates and up to 90 days of history.</p><ol style="padding-inline-start:20px;margin:0;display:grid;gap:8px"><li>Open create.roblox.com, then Open Cloud, API keys, Create.</li><li>Under Access Permissions add <b>universe-analytics</b>, pick this game, and tick <b>universe.analytics:read</b> only.</li><li>Save the key as <code>dashboard/ROBLOX_API_KEY.txt</code> in the project folder.</li><li>Run <code>node tools/pull-roblox-analytics.mjs</code>. Run it again whenever you want fresh numbers.</li></ol></div>`; return; }
+  const have = Object.keys(RBX).filter(k => x.days[k]); if (!have.includes(rbxM)) rbxM = have[0];
+  // Roblox sends rates either as 0.05 or 5: a series that never passes 1 is a fraction
+  const showOf = (k, vals) => RBX[k][1] !== 'pct' ? RBX[k][1] : Math.max(...vals) <= 1 ? p1 : v => v.toFixed(1) + '%';
+  const last = k => { const e = Object.entries(x.days[k]).sort(); return e.slice(-7).reduce((a, b) => a + b[1], 0) / Math.min(7, e.length); };
+  const days = Object.keys(x.days[rbxM]).sort();
+  $('rbx').innerHTML = `<p class="sub" style="margin-bottom:14px">From Roblox, copied ${ago(x.updated)}. Each number is the average of its newest 7 days. Press one to see it day by day.</p><div class="g c4">${have.map(k => `<button class="card kpi" data-rbx="${k}" aria-pressed="${k === rbxM}"><small>${RBX[k][0]}</small><b>${esc(showOf(k, Object.values(x.days[k]))(last(k)))}</b></button>`).join('')}</div><div class="card g"><div><h2 style="margin-bottom:12px">${RBX[rbxM][0]}, day by day</h2><div id="rbxC"></div></div></div>${Object.entries(RSPLIT).filter(([d]) => x.by?.[d]).map(([d, n]) => `<div class="card" style="margin-bottom:18px"><div class="top"><h2>${n}, last ${x.splitDays} days</h2></div><div class="scroll"><table id="rb_${d}"></table></div></div>`).join('')}`;
+  lines($('rbxC'), [{ name: RBX[rbxM][0].toLowerCase(), v: days.map(d => x.days[rbxM][d]), c: O[0] }], days.map(nice), showOf(rbxM, Object.values(x.days[rbxM])));
+  for (const d of Object.keys(RSPLIT)) if (x.by?.[d]) {
+    const rows = Object.entries(x.by[d]).map(([k, v]) => ({ k, ...v })), ks = Object.keys(RBX).filter(k => rows.some(r => r[k] != null));
+    const cols = ks.map(k => [RBX[k][0].replace('Players per day', 'Players'), r => r[k], showOf(k, rows.map(r => r[k] ?? 0))]);
+    if (d === 'AcquisitionSource') cols.push(['Saw it → played', r => share(r.UniqueUsersWithPlaySessions, r.UniqueUsersWithImpressions), p1]);
+    table('rb_' + d, [[RSPLIT[d].replace(/^By /, '').replace(/^Where.*/, 'Source').replace(/^./, c => c.toUpperCase()), r => d === 'Country' ? regionName(r.k) : r.k], ...cols], rows.sort((a, b) => (b[ks[0]] || 0) - (a[ks[0]] || 0)));
   }
-  db.stats = { days, cohorts, funnels, items: itemsT, totals: { g: G, n: Nn, c: C } };
-  db.live = { servers: { a: { p: r(20, 34), t }, b: { p: r(10, 24), t }, c: { p: r(3, 12), t } } };
-  const base = Math.floor(Date.parse(utcDay(t) + 'T00:00:00Z') / 1000 / 300), nowSlot = Math.floor(t / 300);
-  db.ccu = {}; for (let s = base; s <= nowSlot; s++) { const h = (s - base) / 12; db.ccu[s] = { a: Math.round(28 + 22 * Math.sin((h - 9) / 24 * Math.PI * 2) + r(0, 6)) }; }
-  db.sales = sold;
-  for (const back of [1, 2]) { const p = ccuPast[utcDay(t - back * 86400)] = {}; for (let k = 0; k < 288; k++) p[base - back * 288 + k] = { a: Math.round(26 + 20 * Math.sin((k / 12 - 9) / 24 * Math.PI * 2) + r(0, 6)) }; }
-  clearInterval(makeDemo.iv);
-  makeDemo.iv = setInterval(() => { if (!demo) return clearInterval(makeDemo.iv); const it = items[r(0, items.length - 1)], s = { ...sale(it, now()), _fresh: true }; db.sales['x' + Date.now()] = s; const td = db.stats.days[utcDay(now())]; td.g += s.gross; td.n += s.net; td.c++; chaching(); render(); }, 9000);
+}
+
+// ---------- filters ----------
+let open = null;
+function drawFilters() {
+  const dims = Object.keys(DIMS).filter(k => !DIMS[k].noFilter);
+  $('filters').innerHTML = `<span class="sub">Filter</span>` + dims.map(k => { const p = picked[k]; return `<button class="btn${p ? ' on' : ''}" data-f="${k}" aria-haspopup="dialog" aria-expanded="${open === k}">${DIMS[k].name}${p ? ': ' + esc(p.length > 1 ? p.length + ' picked' : labelOf(k, p[0])) : ''}</button>`; }).join('') + (filtered() ? '<button class="btn" data-clear="1">Clear all</button>' : '');
+}
+function openFilter(k) {
+  open = k; const D = DIMS[k], rows = getSpan().list.flatMap(d => (rowsOf(d) || []).filter(r => passes(r, k))), g = new Map(groupBy(rows, k).map(([v, l]) => [v, l.length]));
+  for (const v of picked[k] || []) if (!g.has(v)) g.set(v, 0);
+  const pop = $('pop'), list = [...g];
+  pop.innerHTML = `${list.length > 8 ? '<input type="search" placeholder="Search" aria-label="Search">' : ''}<div class="list">${list.length ? list.map(([v, n]) => `<label><input type="checkbox" value="${esc(v)}"${picked[k]?.includes(v) ? ' checked' : ''}><span>${esc(labelOf(k, v))}</span><span>${fmt(n)}</span></label>`).join('') : '<p class="empty">No visits in these dates yet.</p>'}</div>`;
+  const at = document.querySelector(`[data-f="${k}"]`).getBoundingClientRect();
+  pop.style.display = 'block'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', D.name);
+  pop.style.left = Math.max(8, Math.min(at.left, innerWidth - 300)) + scrollX + 'px'; pop.style.top = at.bottom + 6 + scrollY + 'px';
+  pop.onchange = e => { if (e.target.type !== 'checkbox') return; const v = [...pop.querySelectorAll('input:checked')].map(i => i.value); if (v.length) picked[k] = v; else delete picked[k]; store.set('filters', picked); step = null; render(); };
+  pop.oninput = e => { if (e.target.type === 'search') for (const l of pop.querySelectorAll('label')) l.style.display = l.textContent.toLowerCase().includes(e.target.value.toLowerCase()) ? '' : 'none'; };
+  pop.querySelector('input')?.focus(); render();
+}
+function closeFilter(back) { if (!open) return; const k = open; open = null; $('pop').style.display = 'none'; render(); if (back) requestAnimationFrame(() => document.querySelector(`[data-f="${k}"]`)?.focus()); }
+
+// ---------- sample data: made-up players whose visits also make up the daily counters, so both must always agree ----------
+function makeDemo() {
+  let seed = 7; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = o => { let x = rnd() * sum(o); for (const k in o) if ((x -= o[k]) <= 0) return k; return Object.keys(o)[0]; };
+  const t = Math.floor(now()), today = utcDay(t), items = { hint5: ['5 Hints', 19], revive: ['Revive', 15], coins2000: ['2,000 Coins', 25], vip: ['VIP', 79], doubleCoins: ['2X COINS', 39], crateRoyal: ['Royal Crate', 99], legend: ['LEGEND', 399] };
+  const names = ['blox_kid22', 'ava_plays', 'noobmaster', 'pixelpanda', 'zed_word', 'luna_xo'], loc = { US: 'en', BR: 'pt', MX: 'es', PH: 'en', GB: 'en', ES: 'es', AR: 'es' };
+  const stats = { days: {}, cohorts: {}, funnels: {}, items: {}, totals: { g: 0, n: 0, c: 0 } }, people = {}, byName = {}, seen = {}; db.sales = {}; owner = { servers: {}, days: {}, people, names: byName };
+  let uid = 1000, sid = 0;
+  const visit = (p, day, age) => {
+    const start = dayN(day) * 86400, hour = Math.min(23, Math.max(0, Math.round(15 + (rnd() + rnd() + rnd() - 1.5) * 9))), at = start + hour * 3600 + r(0, 3599);
+    if (at > t - 60) return;
+    const v = { t: at, v: day < addDays(today, -12) ? 210 : 214, k: rnd() < .06 ? 'private' : 'public', _d: day };
+    if (rnd() < .04) { Object.assign(v, { s: r(2, 25), xs: 0, x: 'Joined the game', w: 'loading' }); return v; }
+    const firstToday = !p.days.has(day), isNew = !p.n; p.days.add(day);
+    Object.assign(v, { c: p.c, l: loc[p.c], d: p.d, fd: p.d, o: isNew ? p.fo : pick({ direct: 6, friend: 3, notification: 1 }), fo: p.fo, lv: p.lv, a: age, w: 'lobby', x: 'Joined the game' });
+    if (firstToday) v.f = 1; if (isNew) v.n = 1; if (p.paid) v.p = 1; p.n++;
+    let s = r(4, 25); const hard = p.d === 'phone' ? .9 : p.d === 'console' ? .72 : 1, go = c => rnd() < c * hard, stop = () => { v.s = s + (v.xs = r(3, 40)); return v; };
+    if (isNew) {
+      v.ob = { Joined: 0 }; v.w = 'intro';
+      for (const [k, c, sec, x] of [['IntroStarted', .95, 9, 'Intro started'], ['CutsceneDone', .8, 32, 'Watched the cutscene'], ['BossWord1', .9, 12, 'First boss word'], ['BossBeaten', .92, 35, 'Beat the boss'], ['TourDone', .96, 8, 'Intro over']]) { if (!go(c)) return stop(); s += sec + r(0, sec); v.ob[k] = s; v.x = x; }
+      v.w = 'lobby';
+    }
+    const n = isNew ? r(0, 5) : r(0, 9);
+    for (let i = 0; i < n; i++) {
+      s += r(15, 70); const m = pick({ letter: 5, emoji: 4, scramble: 2, chain: 2, syllable: 2, name5: 1, teams: 2 }), o = (v.m ??= {})[m] ??= {}; bump(o, 'j'); v.r1 ??= s; v.x = 'Joined a round';
+      if (isNew) v.ob.FirstRoundJoined ??= s;
+      if (rnd() < .14) { s += r(5, 60); bump(o, 'q'); v.w = 'round'; return stop(); }
+      if (go(.9)) { bump(o, 'w'); if (go(.86)) { bump(o, 's'); if (isNew) v.ob.FirstWordSolved ??= s + 14; const w = r(1, 9); bump(o, 'words', w); } }
+      s += r(60, 200); bump(o, 'n'); if (rnd() < .6) bump(o, 'f'); const win = rnd() < .2; if (win) bump(o, 'win'); v.x = win ? 'Won a round' : 'Lost a round'; bump(v.ci ??= {}, 'RoundPay', r(10, 60)); p.lv++;
+      if (isNew) { v.ob.FirstRoundFinished ??= s; if (i === 0 && go(.6)) { s += 15; v.ob.QuestClaimed = s; v.ci.Quest = 100; v.x = 'Claimed the first quest'; if (go(.85)) { s += 14; v.ob.CrateOpened = s; bump(v.co ??= {}, 'Crate: wooden', 100); v.x = 'Opened the first crate'; } } }
+      if (rnd() < .1) { const bought = rnd() < .16, k = pick({ hint5: 5, revive: 6, coins2000: 3, vip: 2, doubleCoins: 2, crateRoyal: 1, legend: .3 }), q = (v.pr ??= {})[k] ??= {}; bump(q, 's'); v.x = bought ? 'Bought with Robux' : 'Closed a Robux prompt'; if (bought) { bump(q, 'b'); const [nm, g] = items[k], b = (v.rb ??= {})[nm] ??= {}; bump(b, 'c'); bump(b, 'g', g); if (isNew) v.ob.FirstRobux ??= s; p.paid = true; db.sales['d' + sid++] = { t: at + s, item: nm, kind: /VIP|2X|LEG/.test(nm) ? 'pass' : 'product', gross: g, net: Math.floor(g * .7), uid: p.uid, buyer: p.name }; } }
+      if (rnd() < .12) { bump(v.co ??= {}, pick({ 'Power: hint': 4, 'Shop: trail_neon': 1, 'Crate: critter': 2 }), r(5, 40) * 10); if (isNew) v.ob.FirstOwnSpend ??= s; }
+      if (rnd() < .1) { s += 40; v.u = { w: (v.u?.w || 0) + 1, s: (v.u?.s || 0) + 1, f: (v.u?.f || 0) + 1 }; bump(v.dr ??= {}, 'ai_' + pick({ won: 5, lost: 4, quit: 1 })); }
+    }
+    for (const m of [1, 3, 5, 8]) if (s > m * 60 && rnd() < .7) bump(v.ev ??= {}, `Playtime gift ${m} min`);
+    v.cb = r(0, 1500); return stop();
+  };
+  const all = {};
+  for (let i = 44; i >= 0; i--) {
+    const born = addDays(today, -i);
+    for (let k = Math.round(55 * (1 + (44 - i) / 40)); k > 0; k--) {
+      const c = pick({ US: 30, BR: 22, MX: 14, PH: 10, GB: 8, ES: 6, AR: 5 }), id = uid++, p = { uid: id, name: names[id % names.length] + (id > 1005 ? id : ''), c, d: pick({ phone: 62, tablet: 12, computer: 20, console: 6 }), fo: pick({ direct: 60, friend: 18, invite: 8, 'other game': 6, event: 4 }), days: new Set(), n: 0, lv: 0 };
+      const list = [];
+      for (let a = 0; a <= i; a++) if (a === 0 || rnd() < .24 * a ** -.7 * (p.d === 'computer' ? 1.3 : 1)) for (let n = r(1, a ? 2 : 1); n > 0; n--) { const v = visit(p, addDays(born, a), a); if (v) { (all[v._d] ??= []).push(v); list.push(v); } }
+      if (i < 2 && list.length) { people[id] = { visits: Object.fromEntries(list.map((v, j) => ['v' + j, v])), info: { n: p.name, dn: p.name.toUpperCase(), last: list.at(-1).t, c: p.c, l: loc[p.c], d: p.d, fo: p.fo, first: dayN(born), played: p.lv, wins: Math.round(p.lv * .2), solved: p.lv * 4, coins: r(0, 2000), playtime: total(list, v => v.s) } }; byName[p.name] = id; list.forEach((v, j) => { (owner.days[v._d] ??= {})[id + '_' + j] = { u: id, n: p.name, t: v.t, s: v.s, nw: v.n, x: v.x }; }); }
+    }
+  }
+  for (const day of listDays(addDays(today, -44), today)) {
+    dayRows[day] = all[day] || [];
+    const a = countRows(dayRows[day], { timedVisits: 0, timedPlayers: 0, ...Object.fromEntries(KEYS.map(k => [k, 0])) }); stats.days[day] = a; stats.funnels[day] = funnelRows(dayRows[day]);
+    if (a.new) stats.cohorts[day] = { size: a.new };
+    for (const v of dayRows[day]) { if (v.f && [1, 3, 7, 14, 30].includes(v.a)) { const c = stats.cohorts[addDays(day, -v.a)]; if (c) bump(c, 'd' + v.a); } for (const [k, o] of Object.entries(v.rb || {})) { const x = stats.items[k] ??= { g: 0, c: 0 }; x.g += o.g; x.c += o.c; } }
+    for (const k of ['g', 'n', 'c']) stats.totals[k] += a[k];
+  }
+  const rb = {}, put = (m, d, v) => { (rb[m] ??= {})[d] = v; };
+  for (const d of Object.keys(stats.days)) { const n = stats.days[d].sessions || 1; put('DailyActiveUsers', d, n); put('AverageSessionLengthMinutes', d, 6 + rnd() * 3); put('ForwardD1Retention', d, .05 + rnd() * .05); put('ForwardD7Retention', d, .01 + rnd() * .02); put('DailyRevenue', d, r(100, 500)); put('UniqueUsersWithImpressions', d, n * r(30, 40)); put('UniqueUsersWithPlaySessions', d, n); put('ClientCrashRate15m', d, .004 + rnd() * .004); }
+  const some = (o, f) => Object.fromEntries(Object.entries(o).map(([k, q]) => [k, f(q)]));
+  stats.roblox = { updated: t - 7200, splitDays: 28, days: rb, by: { AcquisitionSource: some({ 'Home recommendations': 5, Search: 2, Friends: 3, Ads: 1 }, q => ({ UniqueUsersWithImpressions: q * r(9000, 14000), UniqueUsersWithPlaySessions: q * r(200, 600) })), Country: some({ US: 5, BR: 4, MX: 3 }, q => ({ DailyActiveUsers: q * 20, DailyRevenue: q * 40 })), AgeGroupV2: some({ 'Under 9': 4, '9-12': 6, '13-15': 3 }, q => ({ DailyActiveUsers: q * 20, ForwardD1Retention: .04 + q / 100 })) } };
+  db.stats = stats; db.live = { servers: {} };
+  const online = Object.entries(people).slice(-30); let at = 0;
+  ['a41f09c2e7b1', '7de20b9914cc', 'f0032ad8816e'].forEach((id, i) => { const n = [14, 9, 4][i]; db.live.servers[id] = { p: n, t: t + 1e6, v: 214, k: i === 2 ? 'private' : 'public', up: t - r(600, 9000), st: ['Playing', 'Intermission', 'Playing'][i], m: ['emoji', 'letter', 'chain'][i], wi: 6, al: 5, of: n, fps: r(56, 60), pg: r(60, 140) }; db.live.servers[id].t = t; owner.servers[id] = Object.fromEntries(online.slice(at, at += n).map(([u, p]) => [u, { n: p.info.n, t: t - r(30, 1500), x: 'Joined a round', d: p.info.d, c: p.info.c, lv: p.info.played, cb: p.info.coins }])); });
+  const base = dayN(today) * 288, slot = Math.floor(t / 300), wave = s => Math.round(28 + 22 * Math.sin(((s - base) / 12 - 9) / 24 * Math.PI * 2) + r(0, 6));
+  db.ccu = {}; for (let s = base; s <= slot; s++) db.ccu[s] = { a: wave(s) };
+  ccuPast[addDays(today, -1)] = {}; for (let s = base - 288; s < base; s++) ccuPast[addDays(today, -1)][s] = { a: wave(s) };
+  clearInterval(makeDemo.iv); makeDemo.iv = setInterval(() => { for (const s of Object.values(db.live.servers)) s.t = Math.floor(now()); }, 20000);
+  dataV++;
 }
 
 // ---------- controls ----------
-function press(id, on) { $(id).setAttribute('aria-pressed', on); }
-$('bNet').onclick = () => { mode = 'net'; store.set('mode', mode); press('bNet', true); press('bGross', false); render(); };
-$('bGross').onclick = () => { mode = 'gross'; store.set('mode', mode); press('bNet', false); press('bGross', true); render(); };
-$('bSound').onclick = () => { sound = !sound; press('bSound', sound); chaching(); };
-$('bTests').onclick = () => { showTests = !showTests; store.set('tests', showTests); press('bTests', showTests); render(); };
+function go(p) { page = PAGES[p] ? p : 'overview'; closeFilter(); $('title').textContent = PAGES[page]; for (const e of document.querySelectorAll('.page')) e.classList.toggle('on', e.id === 'p-' + page); for (const b of $('nav').querySelectorAll('button')) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (page === 'servers') pollServers(); if (page === 'player' && !demo) owner.days = {}; render(); }
+$('nav').innerHTML = `<div class="brand"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9.500" height="9.500" rx="2"/><rect x="12.500" y="2" width="9.500" height="9.500" rx="2"/><rect x="2" y="12.500" width="9.500" height="9.500" rx="2"/><rect x="12.500" y="12.500" width="9.500" height="9.500" rx="2"/></svg>Guess the Word</div>` + Object.entries(PAGES).map(([k, n]) => `${k === 'servers' ? '<hr>' : ''}<button data-page="${k}"><svg viewBox="0 0 24 24">${I[k]}</svg>${n}</button>`).join('');
+addEventListener('hashchange', () => { const p = location.hash.slice(1); if (PAGES[p]) go(p); });
+$('presets').innerHTML = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All time'], ['custom', 'Pick dates']].map(([k, n]) => `<button class="btn" data-span="${k}">${n}</button>`).join('');
+function pressSpan() { for (const b of document.querySelectorAll('[data-span]')) b.setAttribute('aria-pressed', b.dataset.span === span.k); $('dates').classList.toggle('on', span.k === 'custom'); }
+function setSpan(v) { span = v; step = null; store.set('span', span); pressSpan(); render(); }
+for (const id of ['dFrom', 'dTo']) $(id).onchange = () => { let a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; setSpan({ k: 'custom', from: a, to: b }); };
+if (span.k === 'custom') { $('dFrom').value = span.from; $('dTo').value = span.to; }
+
+document.addEventListener('click', e => {
+  if (open && !e.target.closest('#pop') && !e.target.closest('[data-f]')) closeFilter();
+  const b = e.target.closest('[data-page],[data-go],[data-span],[data-f],[data-clear],[data-m],[data-step],[data-sort],[data-csv],[data-server],[data-player],[data-rbx]'); if (!b) return;
+  const d = b.dataset;
+  if (d.page || d.go) { const p = d.page || d.go; if (location.hash.slice(1) === p) go(p); else location.hash = p; scrollTo(0, 0); }
+  else if (d.span) { if (d.span !== 'custom') return setSpan({ k: d.span }); const w = getSpan(); $('dFrom').value = w.from; $('dTo').value = w.to; setSpan({ k: 'custom', from: w.from, to: w.to }); }
+  else if (d.f) open === d.f ? closeFilter() : openFilter(d.f);
+  else if (d.clear) { picked = {}; store.set('filters', picked); step = null; render(); }
+  else if (d.m) { metric = d.m; store.set('metric', metric); render(); }
+  else if (d.step) { step = +d.step; render(); }
+  else if (d.sort) { const [id, i] = d.sort.split(':'), s = sorts[id]; sorts[id] = s?.i === +i ? s.d < 0 ? { i: +i, d: 1 } : undefined : { i: +i, d: -1 }; render(); }
+  else if (d.csv) saveCsv([...$(d.csv).rows].map(r => [...r.cells].map(c => c.textContent.replace(/ [↑↓]$/, ''))), `${page}-${getSpan().from}-to-${getSpan().to}.csv`);
+  else if (d.server) { serverPick = d.server; render(); }
+  else if (d.player) { if (page !== 'player') location.hash = 'player'; $('pQ').value = d.player; lookUp(d.player); scrollTo(0, 0); }
+  else if (d.rbx) { rbxM = d.rbx; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeFilter(true); hideTip(); } if (e.key === 'Enter' && e.target.matches('tr[tabindex]')) e.target.click(); });
+$('bRaw').onclick = () => { const rows = rowsIn(getSpan().list), dims = Object.keys(DIMS).filter(k => k !== 'day'); saveCsv([['joined_utc', 'seconds', ...dims, 'rounds', 'rounds_quit', 'rounds_won', 'words_right', 'seconds_to_first_round', 'coins_in', 'coins_out', 'coins_left', 'robux_windows', 'robux_gross', ...ONB.map(o => 'step_' + o[0])], ...rows.map(r => [new Date(r.t * 1000).toISOString(), r.s, ...dims.map(k => [].concat(DIMS[k].get(r)).map(v => labelOf(k, v)).join(' + ')), rounds(r, 'j'), rounds(r, 'q'), rounds(r, 'win'), rounds(r, 'words'), r.r1, sum(r.ci), sum(r.co), r.cb, prompts(r, 's'), robux(r), ...ONB.map(o => r.ob?.[o[0]])])], `visits-${getSpan().from}-to-${getSpan().to}.csv`); };
+$('bGoal').onclick = () => { const v = prompt('Robux you want to make this month', store.get('goal', 10000)); const n = Math.round(+String(v ?? '').replace(/[ ,.]/g, '')); if (n > 0) { store.set('goal', n); render(); } };
+$('pForm').onsubmit = e => { e.preventDefault(); lookUp($('pQ').value); };
+const showMode = () => { $('bMode').textContent = mode === 'net' ? 'Robux after Roblox’s 30%' : 'Robux before Roblox’s 30%'; };
+$('bMode').onclick = () => { mode = mode === 'net' ? 'gross' : 'net'; store.set('mode', mode); showMode(); render(); };
+const showDark = () => { const on = store.get('dark', false); document.documentElement.style.colorScheme = on ? 'dark' : 'light'; $('bDark').setAttribute('aria-pressed', on); };
+$('bDark').onclick = () => { store.set('dark', !store.get('dark', false)); showDark(); };
+$('bSound').onclick = () => { sound = !sound; $('bSound').setAttribute('aria-pressed', sound); chaching(); };
+$('bTests').onclick = () => { showTests = !showTests; store.set('tests', showTests); $('bTests').setAttribute('aria-pressed', showTests); render(); };
+
+// one tooltip for every mark: hover or keyboard focus
+const tip = $('tip');
+function showTip(el, x, y) { tip.textContent = el.dataset.t; tip.style.display = 'block'; const b = tip.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - b.width - 6)) + 'px'; tip.style.top = (y - b.height - 12 < 6 ? y + 18 : y - b.height - 12) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+document.addEventListener('pointermove', e => { const el = e.target.closest?.('[data-t]'); el ? showTip(el, e.clientX, e.clientY) : hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest?.('[data-t]'); if (el && el.matches(':focus-visible')) { const b = el.getBoundingClientRect(); showTip(el, b.left + b.width / 2, b.top); } });
+document.addEventListener('focusout', hideTip); addEventListener('scroll', hideTip, { passive: true });
+
 // opening the form leaves the live connection running; pressing Connection again goes back
 async function unlock(password) {
   const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), sub = crypto.subtle;
@@ -590,7 +1059,7 @@ $('viewForm').onsubmit = async e => {
   } catch { note.textContent = "That password didn't work. Check it, or ask the owner for the newest one."; }
   button.disabled = false;
 };
-$('bSetup').onclick = () => { const open = $('setup').style.display !== 'block'; if (!open && !demo && !(conn?.url && conn?.key)) return; if (open) { $('fUrl').value = conn?.view ? '' : conn?.url || ''; $('fKey').value = conn?.view ? '' : conn?.key || ''; } showApp(!open); };
+$('bSetup').onclick = () => { const open = $('setup').style.display !== 'block'; if (!open && !demo && !(conn?.url && conn?.key)) return; if (open) { $('fUrl').value = conn?.view ? '' : conn?.url || ''; $('fKey').value = conn?.view ? '' : conn?.key || ''; } showApp(!open); render(); };
 $('bDemo').onclick = () => { demo = true; connect(); };
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -598,28 +1067,10 @@ $('form').onsubmit = e => {
   if (!/^https:\/\/[\w.-]+$/.test(url) || !key) { fail('Enter the https:// database URL and the secret'); return; }
   conn = { url, key }; store.set('conn', conn); demo = false; connect();
 };
-const spanButtons = document.querySelectorAll('[data-span]');
-function pressSpan() { spanButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.span === span.k)); $('dates').classList.toggle('on', span.k === 'custom'); }
-function setSpan(v) { span = v; store.set('span', span); pressSpan(); render(); }
-spanButtons.forEach(b => b.onclick = () => {
-  if (b.dataset.span !== 'custom') return setSpan({ k: b.dataset.span });
-  const w = getSpan(); $('dFrom').value = w.from; $('dTo').value = w.to; setSpan({ k: 'custom', from: w.from, to: w.to });
-});
-for (const id of ['dFrom', 'dTo']) $(id).onchange = () => { let a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; setSpan({ k: 'custom', from: a, to: b }); };
-if (span.k === 'custom') { $('dFrom').value = span.from; $('dTo').value = span.to; }
-pressSpan();
-$('tiles').innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}"><small>${m.name}</small><b></b><em></em></button>`).join('');
-for (const b of $('tiles').children) b.onclick = () => { metric = b.dataset.m; store.set('metric', metric); render(); };
-$('bCsv').onclick = () => {
-  const rows = [['date', 'players', 'new', 'returning', 'sessions', 'playtime_seconds', 'avg_session_seconds', 'day1_retention', 'sales', 'robux_gross', 'robux_net', 'payers']];
-  for (const d of tableDays(getSpan())) { const a = agg([d]), r1 = METRICS.d1.f(a); rows.push([d, a.dau, a.new, a.ret, a.sessions, a.playtime, Math.round(METRICS.sess.f(a) ?? 0) || '', r1 == null ? '' : r1.toFixed(4), a.c, a.g, a.n, a.payers]); }
-  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
-  link.download = `game-stats-${rows.at(-1)[0]}-to-${rows[1]?.[0] ?? 'none'}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-};
-press('bNet', mode === 'net'); press('bGross', mode === 'gross'); press('bTests', showTests);
-setInterval(() => { for (const el of document.querySelectorAll('.when')) el.textContent = ago(+el.dataset.t); if (!$('app').hidden) render(); }, 20000);
+setInterval(render, 20000);
+let lastW = 0; new ResizeObserver(([e]) => { if (Math.abs(e.contentRect.width - lastW) > 4) { lastW = e.contentRect.width; closeFilter(); render(); } }).observe($('app'));
 if (location.hash === '#demo') demo = true;
-connect();
+pressSpan(); showMode(); showDark(); $('bTests').setAttribute('aria-pressed', showTests); go(location.hash.slice(1)); connect();
 }
 </script>
 </body>
