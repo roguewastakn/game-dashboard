@@ -7,177 +7,237 @@
 <meta name="referrer" content="no-referrer">
 <title>Live ops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--desk:light-dark(#e6dacd,#0f0d0b);--app:light-dark(#fff,#191613);--card:light-dark(#fafafa,#211d19);--raise:light-dark(#fff,#2b2621);--ink:light-dark(#141210,#f6f1ec);--mute:light-dark(#66605a,#b1a79d);--line:light-dark(#e9e5e1,#38322c);
---o1:light-dark(#ff8200,#ff8f1f);--o2:light-dark(#ffb163,#c96f17);--o3:light-dark(#ffcf9e,#8f5217);--o4:light-dark(#ffe0c2,#633d18);--o5:light-dark(#ffead6,#46301a);--on:#241200;--wash:light-dark(#ffead6,#3a2816);
---good:light-dark(#0b7a4b,#4fd39a);--bad:light-dark(#c01f3f,#ff8a9d);--goodw:light-dark(#dff6ea,#163526);--badw:light-dark(#ffe3e8,#421c24)}
+:root{color-scheme:light;--side:light-dark(#f5f5f6,#0d0d0f);--app:light-dark(#fbfbfc,#121214);--card:light-dark(#fff,#18181b);--soft:light-dark(#f4f4f5,#222226);--ink:light-dark(#0c0c0e,#f4f4f5);--mute:light-dark(#65656d,#a0a0a9);--line:light-dark(#e7e7ea,#29292e);--edge:light-dark(#dcdce0,#36363c);--track:light-dark(#ededf0,#29292e);--s2:light-dark(#8b8b94,#85858f);
+--o1:light-dark(#f97316,#fb8532);--o2:light-dark(#fb9a55,#c9692a);--o3:light-dark(#fdba8c,#944f22);--o4:light-dark(#fdd3b4,#63381c);--o5:light-dark(#feebdd,#3b271a);--wash:light-dark(#fff6ef,#261c15);
+--good:light-dark(#157347,#4ecb8d);--bad:light-dark(#bd1e3a,#ff8a9c);--goodw:light-dark(#e8f6ee,#15301f);--badw:light-dark(#fdecef,#391b22);
+--sh:0 1px 2px light-dark(#0000000d,#0006);--hatch:repeating-linear-gradient(135deg,var(--track) 0 2px,transparent 2px 6px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--desk);color:var(--ink);font:500 15px/1.45 Manrope,system-ui,sans-serif}
+body{margin:0;background:var(--app);color:var(--ink);font:400 14px/1.45 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--o1);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-#shell{max-width:1680px;margin:24px auto;background:var(--app);border-radius:18px;display:grid;grid-template-columns:212px minmax(0,1fr);min-height:calc(100vh - 48px)}
-nav{background:var(--card);border-radius:18px 0 0 18px;padding:26px 16px}
-.brand{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;white-space:nowrap;padding:0 10px 22px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 
-nav .in{position:sticky;top:20px}
-nav button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-radius:9px;padding:11px 14px;color:var(--mute);font-weight:600;text-align:start;margin-bottom:2px}
-nav button:hover{background:var(--wash);color:var(--ink)}
-nav button[aria-current=page]{background:var(--o1);color:var(--on)}
-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-nav .brand svg{width:24px;height:24px;fill:var(--o1);stroke:none}
-nav hr{border:0;border-top:1px solid var(--line);margin:14px 4px}
-main{padding:22px 28px 48px}
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
-h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
-h2{font-size:17px;font-weight:600;line-height:1.3}
-h3{font-size:14px;font-weight:600}
-.live{display:inline-flex;gap:8px;align-items:center;color:var(--mute);font-size:14px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--good)}
+/* sidebar */
+nav{background:var(--side);border-right:1px solid var(--line)}
+nav .in{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;padding:6px 8px 14px;white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--o1);display:grid;grid-template-columns:7px 7px;gap:2px;place-content:center}.brand i::before,.brand i::after{content:"";width:7px;height:16px;background:#fff;border-radius:2px}.brand i::after{height:9px;align-self:end}
+.find{position:relative;margin:0 0 8px}.find svg{position:absolute;left:10px;top:10px;color:var(--mute)}
+.find input{width:100%;padding-left:33px;padding-right:52px}.find kbd{position:absolute;right:8px;top:8px;font:500 11px/18px Geist,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;pointer-events:none}
+nav h3{font-size:12px;font-weight:500;color:var(--mute);padding:14px 10px 5px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;min-height:34px;border:0;background:none;border-radius:8px;padding:0 10px;color:var(--mute);font-weight:500;text-align:start;margin-bottom:1px}
+nav button:hover{color:var(--ink);background:var(--soft)}
+nav button[aria-current=page]{background:light-dark(#e8e8eb,#26262b);color:var(--ink)}
+nav button[aria-current=page] svg{color:var(--o1)}
+nav button span:last-child:not(:first-of-type){margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.foot{margin-top:auto;padding-top:14px}
+.foot>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--sh)}
+.live{display:flex;gap:8px;align-items:center;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.dot.on{background:light-dark(#1fa866,#4ecb8d);box-shadow:0 0 0 3px var(--goodw)}
+
+/* top bar and page head */
+#top{position:sticky;top:0;z-index:8;background:color-mix(in srgb,var(--app) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-height:56px;padding:9px 28px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--mute);white-space:nowrap}.crumb b{font-weight:500;color:var(--ink)}
+main{max-width:1520px;margin:0 auto;padding:26px 28px 56px}
+.head{margin-bottom:18px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}.head>div:first-child{flex:1 1 420px}#bar{max-width:100%}
+h1{font-size:28px;font-weight:500;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+h1 span{color:var(--mute)}h1 .gain{color:var(--good)}h1 .loss{color:var(--bad)}
+#note{color:var(--mute);margin-top:7px}
+h2{font-size:15px;font-weight:500;letter-spacing:-.005em;line-height:1.35}
+h3{font-size:13px;font-weight:500;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn,select,input{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--raise);padding:0 12px;font-weight:600}
-input{font-weight:500}
-.btn[aria-pressed=true],.btn.on{background:var(--o1);border-color:var(--o1);color:var(--on)}
-.btn:hover{border-color:var(--o1)}
-#bar{position:sticky;top:0;z-index:6;background:var(--app);padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
-#dates{display:none}#dates.on{display:flex}
-#note{color:var(--mute);font-size:13.5px;margin-top:8px}
-#filters{margin-top:8px;gap:6px}#bar .btn{min-height:34px;font-size:14px;padding:0 10px}
-@media(max-height:860px){#bar{position:static}}
-#pop{position:absolute;z-index:20;width:290px;background:var(--raise);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:10px;display:none}
-#pop .list{max-height:300px;overflow:auto;margin-top:6px}
-#pop input[type=search]{width:100%}
-#pop label{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 6px;border-radius:7px;cursor:pointer}
-#pop label:hover{background:var(--wash)}
-#pop input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--o1);margin:0}
-#pop span:last-child{color:var(--mute);font-size:13px}
-.g{display:grid;gap:18px;margin-bottom:18px;align-items:stretch}
-.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.c121{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
-.card{background:var(--card);border-radius:12px;padding:18px}
-.card>.top{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:12px;flex-wrap:wrap}
-.sub{color:var(--mute);font-size:13.5px;font-weight:500}
-.card>p.sub{margin-top:10px}
-.kpi{text-align:start;border:1.5px solid transparent;display:block;width:100%}
-.kpi:is(button):hover{border-color:var(--o3)}
-.kpi[aria-pressed=true]{background:var(--wash);border-color:var(--o3)}
-.kpi small{display:block;color:var(--mute);font-size:14px}
-.kpi b{display:block;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin-top:8px}
-.kpi em{font-style:normal;font-size:13px;color:var(--mute)}
-.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 6px}
-.up{color:var(--good);background:var(--goodw)}.down{color:var(--bad);background:var(--badw)}.flat{color:var(--mute);background:var(--wash)}
-.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:6px}
-.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}.lg i.sq{width:9px;height:9px;vertical-align:0}
+
+/* controls */
+.btn,select,input{min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:500;box-shadow:var(--sh)}
+input{font-weight:400}input::placeholder{color:var(--mute);opacity:1}
+.btn{display:inline-flex;gap:7px;align-items:center;white-space:nowrap}
+.btn:hover,select:hover{border-color:var(--edge);background:var(--soft)}
+.btn.ico{width:36px;padding:0;justify-content:center;color:var(--mute)}.btn.ico:hover{color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--wash);border-color:var(--o3);color:light-dark(#9a3f05,#ffb27d)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--app)}.btn.main:hover{opacity:.86}
+select{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(-45deg,transparent 50%,var(--mute) 50%);background-size:5px 5px;background-position:calc(100% - 18px) 16px,calc(100% - 13px) 16px;background-repeat:no-repeat}
+.segs{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:1px}
+.segs button{border:0;background:none;border-radius:7px;min-height:30px;padding:0 11px;color:var(--mute);font-weight:500;white-space:nowrap;flex:none}
+.segs button:hover{color:var(--ink)}
+.segs button[aria-pressed=true]{background:light-dark(#fff,#3a3a41);color:var(--ink);box-shadow:0 0 0 1px light-dark(#0000000f,#0000),0 1px 2px #0002}
+#dates{display:none;margin-bottom:8px}#dates.on{display:flex}
+.chip{display:inline-flex;border:1px solid var(--o3);background:var(--wash);border-radius:9px;overflow:hidden}
+.chip button{border:0;background:none;min-height:34px;padding:0 10px;color:var(--mute)}.chip b{font-weight:500;color:var(--ink);margin-left:5px}
+.chip button+button{padding:0 9px;border-left:1px solid var(--o4)}.chip button:hover{background:var(--o5)}
+.quiet{border:0;background:none;color:var(--mute);min-height:34px;font-weight:500}.quiet:hover{color:var(--ink)}
+#pop{position:absolute;z-index:20;width:280px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px -8px #0003,0 2px 6px #0001;padding:6px;display:none}
+#pop .list{max-height:330px;overflow:auto}
+#pop input[type=search]{width:100%;margin-bottom:6px}
+#pop label,#pop .list button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border-radius:7px;cursor:pointer;width:100%;border:0;background:none;text-align:start}
+#pop .list button{grid-template-columns:minmax(0,1fr) auto}
+#pop label:hover,#pop .list button:hover{background:var(--soft)}
+#pop input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--o1);margin:0;box-shadow:none}
+#pop .list span:last-child{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#pop .back{display:flex;gap:6px;align-items:center;border:0;background:none;padding:8px;font-weight:500;width:100%;border-bottom:1px solid var(--line);margin-bottom:6px}
+
+/* cards */
+.g{display:grid;gap:14px;margin-bottom:14px;align-items:stretch}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c21{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}.c121{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+.g>.card{margin:0}
+.top>div:first-child:not(:only-child){flex:1 1 150px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:10px 16px;align-items:start;margin-bottom:16px;flex-wrap:wrap}
+.top>div:first-child{flex:1 1 200px}
+.top .btn,.top select{min-height:32px;font-size:13px;padding-inline:10px}.top select{padding-right:28px;background-position:calc(100% - 16px) 14px,calc(100% - 11px) 14px}
+.sub{color:var(--mute);font-size:13px}
+.top h2+.sub{margin-top:2px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.kpi{position:relative;display:block;width:100%;text-align:start;border:0;background:none;padding:15px 18px 14px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.kpi small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:25px;font-weight:500;letter-spacing:-.025em;line-height:1.3;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:3px;min-height:20px}
+.kpi em:empty{display:none}
+.kpi:is(button):hover{background:var(--soft)}
+.kpi[aria-pressed=true]{background:var(--wash)}.kpi[aria-pressed=true]::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--o1)}
+.kpi .spark{position:absolute;right:16px;top:38px;width:76px;height:30px;overflow:visible}
+.kpi:has(.spark) b{padding-right:84px}
+.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.up{color:var(--good);background:var(--goodw)}.down{color:var(--bad);background:var(--badw)}.flat{color:var(--mute);background:var(--soft)}
+
+/* charts */
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:7px}.lg i.dash{height:0;width:14px;border-radius:0;border-top:2px dashed;background:none!important;vertical-align:3px}
 svg.ch{display:block;width:100%;overflow:visible}
-svg text{fill:var(--mute);font:500 12px Manrope,system-ui,sans-serif}
+svg text{fill:var(--mute);font:400 12px Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .hit .on{opacity:0}.hit:hover .on,.hit:focus .on{opacity:1}.hit:focus{outline:none}
-.hb>div{padding:7px 0}
-.hb .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hit:hover .bar{fill:var(--o1)}
+.hb>div{padding:7px 0}.hb>div:first-child{padding-top:0}
+.hb .l{display:flex;justify-content:space-between;gap:10px}
 .hb .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hb .l b{font-weight:600;white-space:nowrap}
-.hb .t{height:8px;background:var(--o5);border-radius:3px;margin-top:5px}.hb .t i{display:block;height:100%;background:var(--o1);border-radius:3px 4px 4px 3px}
-.hb .thin{opacity:.5}
-.lgd>div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;padding:6px 0;font-size:14px}.lgd i{width:9px;height:9px;border-radius:2px;margin-top:6px}.lgd b{font-weight:600}.lgd span{color:var(--mute)}
-.seg{display:flex;gap:2px;height:28px;margin-bottom:10px}.seg i{border-radius:4px;min-width:2px}
-.steps{display:flex;overflow-x:auto;padding-bottom:4px}
-.steps button{flex:1 0 92px;border:0;border-inline-start:1px solid var(--line);background:none;padding:0;text-align:start;display:flex;flex-direction:column}
-.steps button:first-child{border:0}
-.steps .h{padding:2px 8px 10px;flex:1}
-.steps small{display:block;color:var(--mute);font-size:13px;min-height:38px;line-height:1.35}
-.steps b{display:block;font-size:19px;font-weight:700}
-.steps .b{height:150px;display:flex;align-items:end;padding-inline-end:2px}.steps .b i{display:block;width:100%;background:var(--o3);border-radius:8px 8px 0 0;min-height:2px}
-.steps button:hover .b i{background:var(--o2)}
-.steps button[aria-pressed=true]{background:var(--wash)}
-.steps .worst .b i,.steps button[aria-pressed=true] .b i{background:var(--o1)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--mute);font-weight:600;font-size:13px}
-th button{border:0;background:none;padding:0;font:inherit;color:inherit}th button:hover{color:var(--ink)}
+.hb .l b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb .t{height:6px;background:var(--track);border-radius:3px;margin-top:6px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--o1);border-radius:3px}
+.hb>div:hover .l b{color:var(--ink)}.hb .thin{opacity:.5}
+.lgd>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:9px;padding:7px 0;border-top:1px solid var(--line)}.lgd>div:first-child{border:0}.lgd i{width:9px;height:9px;border-radius:3px;margin-top:6px}.lgd b{font-weight:500;font-variant-numeric:tabular-nums}.lgd span{color:var(--mute)}
+.seg{display:flex;gap:3px;height:34px;margin-bottom:12px}.seg i{border-radius:6px;min-width:3px}
+.pie{display:grid;grid-template-columns:minmax(110px,190px) minmax(140px,1fr);gap:28px;align-items:center}
+.big{font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.tick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;height:28px;margin:14px 0 8px}.tick i{background:var(--track);border-radius:2px}.tick i.f{background:var(--o1)}
+.facts>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.facts>div:first-child{border:0}.facts b{font-weight:500;text-align:end;font-variant-numeric:tabular-nums}.facts span{color:var(--mute)}
+.steps{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px}
+.steps button{flex:1 0 66px;border:1px solid transparent;border-radius:10px;background:none;padding:8px 4px 5px;text-align:start;display:flex;flex-direction:column}
+.steps .h{padding:0 3px 10px;flex:1}
+.steps small{display:block;color:var(--mute);font-size:12.5px;min-height:35px;line-height:1.35}
+.steps b{display:block;font-size:17px;font-weight:500;letter-spacing:-.02em;margin:3px 0;font-variant-numeric:tabular-nums}
+.steps .b{flex:none;height:170px;display:flex;align-items:end;background:var(--hatch);border-radius:7px;overflow:hidden}.steps .b i{display:block;width:100%;background:var(--o3);border-radius:7px;min-height:3px}
+.card:has(>#oSteps){display:flex;flex-direction:column}#oSteps{flex:1}#oSteps .h{flex:none}#oSteps .b{flex:1 0 128px;height:auto}
+.steps button:hover{background:var(--soft)}
+.steps button[aria-pressed=true]{background:var(--wash);border-color:var(--o3)}
+.steps .worst .b i{background:var(--o1)}
+.heat{display:grid;grid-template-columns:38px repeat(24,minmax(12px,1fr));gap:3px;font-size:12px;color:var(--mute);min-width:520px;align-items:center}
+.heat i{height:26px;border-radius:5px}
+
+/* tables and lists */
+.scroll,.steps,#pop .list,nav .in{scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.scroll{overflow-x:auto;margin-inline:-18px;padding-inline:18px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap}
+td{border-bottom:1px solid var(--line)}tbody tr:last-child td{border-bottom:0}
+th{color:var(--mute);font-weight:500;font-size:13px;background:var(--soft);padding-block:8px}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}th:only-child{border-radius:8px}
+th:first-child,td:first-child,td.w,th.w{text-align:left}td:first-child{font-weight:500}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit}th button:hover,th[aria-sort] button{color:var(--ink)}
+tbody tr:hover td{background-color:var(--soft)}
 tr.thin td{opacity:.55}
-tr.pick{cursor:pointer}tr.pick:hover td,tr.sel td{background:var(--wash)}
-td.w,th.w{text-align:left}
-.heat{display:grid;grid-template-columns:38px repeat(24,minmax(12px,1fr));gap:2px;font-size:12px;color:var(--mute);min-width:520px}
-.heat i{height:22px;border-radius:3px;background:var(--o5)}
-#feed{list-style:none;margin:0;padding:0}
-#feed li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-#feed li.new{animation:fl 2.4s ease-out}@keyframes fl{0%{background:var(--o3)}}
-#feed .amt{font-weight:700;font-size:17px}
-.leaks{list-style:none;margin:0;padding:0}.leaks li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.leaks b{font-size:20px;font-weight:700}
-.empty{color:var(--mute);padding:14px 0;font-size:14px}
-.demo{background:var(--wash);border-radius:9px;padding:9px 14px;margin-bottom:12px;display:none}
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--app);font-size:13px;padding:6px 10px;border-radius:7px;white-space:pre-line;display:none;max-width:280px}
-#setup{max-width:560px;margin:40px auto;display:none}#setup form{display:grid;gap:10px;margin:14px 0 22px}#setup p{color:var(--mute)}#setup label{font-weight:600}
+tr.pick{cursor:pointer}tbody tr.sel td{background-color:var(--wash)}
+ul{list-style:none;margin:0;padding:0}
+#feed li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}#feed li:last-child{border:0}
+#feed li>i{width:36px;height:36px;border-radius:9px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--mute)}
+#feed li.new{animation:fl 2.4s ease-out}@keyframes fl{0%{background:var(--o4)}}
+#feed .amt{font-weight:500;color:var(--good);font-variant-numeric:tabular-nums;text-align:end}
+.leaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));column-gap:32px}.leaks li{display:grid;align-content:start;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.leaks b{font-size:19px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.leaks strong{font-weight:500}
+.empty{color:var(--mute);padding:14px 0}
+.demo{background:var(--wash);border:1px solid var(--o4);border-radius:10px;padding:9px 14px;margin-bottom:18px;display:none}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#0c0c0e;color:#fff;border:1px solid light-dark(#0000,#3a3a41);font-size:13px;padding:8px 11px;border-radius:9px;box-shadow:0 10px 26px -8px #0007;display:none;max-width:290px}
+#tip div:first-child:not(:last-child){color:#b9b9c1;font-size:12px;margin-bottom:2px}#tip div+div{font-weight:500}
+code{background:var(--soft);border-radius:5px;padding:1px 5px;font-size:12.5px}
+
+/* sign in */
+#setup{max-width:400px;margin:9vh auto 0;display:none}#setup .card{padding:28px}#setup .brand{padding:0 0 20px}
+#setup h2{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}#setup form{display:grid;gap:8px;margin:20px 0 0}#setup form p{min-height:20px;color:var(--bad);font-size:13px}#setup label{font-weight:500}#setup .btn{justify-content:center;min-height:40px}#setup input{min-height:40px}
+#setup details{padding:14px 18px}#setup summary{cursor:pointer;font-weight:500}#setup details p{margin-top:10px}
+body.locked #shell{grid-template-columns:minmax(0,1fr)}body.locked :is(nav,#top,.head){display:none}
 .page{display:none}.page.on{display:block}
 #app.busy .page{opacity:.55;transition:opacity .2s}
-@media(max-width:1150px){.c4,.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.c21,.c121{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){#shell{grid-template-columns:minmax(0,1fr);margin:0;border-radius:0}nav{border-radius:0;padding:12px}nav .in{position:static;display:flex;overflow-x:auto;gap:4px}nav hr,.brand{display:none}nav button{width:auto;flex:none;margin:0}main{padding:16px 14px 40px}#bar{position:static}.btn,select,input{min-height:44px}#presets{flex-wrap:nowrap;overflow-x:auto}#presets .btn{flex:none}}
-@media(max-width:620px){.c2,.c3,.c4{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1320px){#presets button{padding:0 8px}.crumb>:not(b){display:none}}
+@media(max-width:1150px){#shell{grid-template-columns:200px minmax(0,1fr)}.strip,.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.c21,.c121{grid-template-columns:minmax(0,1fr)}#top{flex-wrap:wrap}}
+@media(max-width:820px){#shell{display:block}nav{border:0;border-bottom:1px solid var(--line)}nav .in{position:static;height:auto;flex-direction:row;overflow-x:auto;gap:4px;padding:8px 14px;scrollbar-width:none}nav :is(h3,.brand,.find,.foot),nav .foot{display:none}nav button{width:auto;flex:none;margin:0;min-height:44px}nav button svg{display:none}
+main{padding:18px 14px 40px}#top{padding:8px 14px}.crumb{display:none}#presets{overflow-x:auto;scrollbar-width:none;max-width:100%}.btn,.top .btn,.top select,select,input,.segs button,.chip button,.quiet{min-height:44px}.btn.ico{width:44px}select,.top select{background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px}h1{font-size:24px}}
+@media(max-width:620px){.c2,.c3,.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:190px;margin:auto}.kpi{padding:13px 14px}.kpi b{font-size:21px}.kpi .spark{display:none}.kpi:has(.spark) b{padding:0}.steps button{flex-basis:88px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="shell">
-<nav aria-label="Pages"><div class="in" id="nav"></div></nav>
+<nav aria-label="Pages"><div class="in">
+  <div class="brand"><i></i>Guess the Word</div>
+  <div class="find"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" placeholder="Page or player" aria-label="Find a page or a player" autocomplete="off" spellcheck="false"><kbd>Ctrl K</kbd></div>
+  <div id="nav" style="display:contents"></div>
+  <div class="foot"><div><div class="live"><span class="dot" id="dot"></span><span id="status" role="status">Connecting…</span></div><p class="sub" id="onNow" style="margin-top:4px"></p></div></div>
+</div></nav>
+<div>
+<div id="top">
+  <div class="crumb"><span>Guess the Word</span><span>/</span><b id="crumb">Overview</b></div>
+  <div class="segs" id="presets" role="group" aria-label="Dates"></div>
+  <div class="row"><button class="btn" id="bMode" title="Show Robux before or after Roblox keeps its 30%"></button>
+    <button class="btn ico" id="bSound" aria-pressed="false" aria-label="Sale sound" title="Sale sound"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button>
+    <button class="btn ico" id="bDark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+    <button class="btn ico" id="bSetup" aria-label="Connection" title="Connection"><svg class="i" viewBox="0 0 24 24"><path d="M9 12h6M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3"/></svg></button></div>
+</div>
 <main>
-<header>
-  <h1 id="title">Overview</h1>
-  <div class="row"><span class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span></span>
-    <button class="btn" id="bMode"></button><button class="btn" id="bSound" aria-pressed="false">Sale sound</button><button class="btn" id="bDark" aria-pressed="false">Dark</button><button class="btn" id="bSetup">Connection</button></div>
-</header>
-
 <div id="setup">
-  <h2>Enter the password</h2>
-  <p>It shows the numbers and can't change anything. This browser remembers it.</p>
-  <form id="viewForm"><label for="fPass">Password</label><input id="fPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><p id="passNote" role="alert"></p><div class="row"><button class="btn on" type="submit" id="bView">Open the dashboard</button></div></form>
-  <details><summary>Owner: connect with the database secret</summary>
-  <p>Paste the same two values you put in <code>ServerStorage.Modules.LiveOpsSecrets</code>. They stay in this browser only. This also opens player lookup and who is on each server.</p>
-  <form id="form"><label for="fUrl">Database URL</label><input id="fUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false"><label for="fKey">Database secret</label><input id="fKey" type="password" autocomplete="off" spellcheck="false">
-  <div class="row"><button class="btn on" type="submit">Connect</button><button class="btn" type="button" id="bDemo">Preview with sample data</button></div></form></details>
+  <div class="card"><div class="brand"><i></i>Guess the Word</div>
+  <h2>Enter the password</h2><p class="sub">It shows the numbers and can't change anything. This browser remembers it.</p>
+  <form id="viewForm"><label for="fPass">Password</label><input id="fPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><p id="passNote" role="alert"></p><button class="btn main" type="submit" id="bView">Open the dashboard</button><button class="btn" type="button" id="bDemo">Look around with sample data</button><button class="btn" type="button" id="bBack">Back</button></form></div>
+  <details class="card"><summary>Owner: connect with the database secret</summary>
+  <p class="sub">Paste the same two values you put in <code>LiveOpsSecrets</code>. They stay in this browser only. This also opens player lookup and who is on each server.</p>
+  <form id="form"><label for="fUrl">Database URL</label><input id="fUrl" placeholder="https://your-project.firebaseio.com" autocomplete="off" spellcheck="false"><label for="fKey">Database secret</label><input id="fKey" type="password" autocomplete="off" spellcheck="false"><button class="btn main" type="submit">Connect</button></form></details>
 </div>
 
 <div id="app">
-  <div class="demo" id="demoNote">Sample data, not your game. Press Connection to see the real numbers.</div>
-  <div id="bar">
-    <div class="row" id="presets" role="group" aria-label="Dates"></div>
-    <div class="row" id="dates" style="margin-top:8px"><label for="dFrom">From</label><input type="date" id="dFrom"><label for="dTo">to</label><input type="date" id="dTo"></div>
-    <div class="row" id="filters" role="group" aria-label="Filters"></div>
-    <p id="note" aria-live="polite"></p>
-  </div>
+  <div class="demo" id="demoNote">Sample data, not your game. Press the link button at the top right to connect the real numbers.</div>
+  <div class="head"><div><h1 id="title">Overview</h1><p id="note" aria-live="polite"></p></div>
+    <div id="bar"><div class="row" id="dates"><label for="dFrom">From</label><input type="date" id="dFrom"><label for="dTo">to</label><input type="date" id="dTo"></div><div class="row" id="filters" role="group" aria-label="Filters"></div></div></div>
 
   <div class="page" id="p-overview">
-    <div class="g c4" id="kpis"></div>
+    <div class="strip" id="kpis"></div>
     <div class="g c21">
-      <div class="card"><div class="top"><h2 id="tHead"></h2><span class="sub" id="tNote"></span></div><div id="trend"></div></div>
-      <div class="card"><div class="top"><h2>Robux goal this month</h2><button class="btn" id="bGoal">Change goal</button></div><div id="goal"></div></div>
+      <div class="card"><div class="top"><div><h2 id="tHead"></h2><p class="sub" id="tNote"></p></div></div><div id="trend"></div></div>
+      <div class="card"><div class="top"><div><h2>Robux goal</h2><p class="sub">This calendar month</p></div><button class="btn" id="bGoal">Change</button></div><div id="goal"></div></div>
     </div>
-    <div class="g c121">
-      <div class="card"><div class="top"><h2>Top countries</h2></div><div class="hb" id="oCountry"></div></div>
-      <div class="card"><div class="top"><h2>New players, step by step</h2><button class="btn" data-go="dropoff">See every step</button></div><div class="steps" id="oSteps"></div></div>
-      <div class="card"><div class="top"><h2>How players arrive</h2></div><div id="oFrom"></div></div>
+    <div class="g c21">
+      <div class="card"><div class="top"><div><h2>New players, step by step</h2><p class="sub">Share of new players who get this far</p></div><button class="btn" data-go="dropoff">See every step</button></div><div class="steps" id="oSteps"></div></div>
+      <div class="card"><div class="top"><div><h2>How players arrive</h2><p class="sub">Share of visits</p></div></div><div id="oFrom"></div></div>
     </div>
+    <div class="card"><div class="top"><div><h2>Biggest leaks to fix</h2><p class="sub">Where the most players are lost, and what to check</p></div></div><ul class="leaks" id="leaks"></ul></div>
     <div class="g c2">
-      <div class="card"><div class="top"><h2>Biggest leaks to fix</h2></div><ul class="leaks" id="leaks"></ul></div>
-      <div class="card"><div class="top"><h2>Devices</h2></div><div id="oDevice"></div></div>
+      <div class="card"><div class="top"><div><h2>Top countries</h2><p class="sub">Share of visits</p></div></div><div class="hb" id="oCountry"></div></div>
+      <div class="card"><div class="top"><div><h2>Devices</h2><p class="sub">Share of visits</p></div></div><div id="oDevice"></div></div>
     </div>
-    <div class="card"><div class="top"><h2>Every day in numbers</h2><button class="btn" data-csv="daysT">Download CSV</button></div><div class="scroll"><table id="daysT"></table></div></div>
+    <div class="card"><div class="top"><div><h2>Every day in numbers</h2></div><button class="btn" data-csv="daysT">Download CSV</button></div><div class="scroll"><table id="daysT"></table></div></div>
   </div>
 
   <div class="page" id="p-dropoff">
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2 id="fHead"></h2></div><div class="steps" id="fSteps"></div><p class="sub" style="margin-top:10px">Press a step to see who stopped there. The % is the share of all new players who reached it. Steps can be skipped, so a later one can be higher.</p></div></div>
+    <div class="card"><div class="top"><div><h2 id="fHead"></h2><p class="sub">Press a step to see who stopped there. The % is the share of all new players who reached it. Steps can be skipped, so a later one can be higher.</p></div></div><div class="steps" id="fSteps"></div></div>
     <div class="g c2">
       <div class="card" id="fDetail"></div>
-      <div class="card"><div class="top"><h2>How long players stay</h2></div><div id="fCurve"></div><p class="sub">Share of players still in the game after each minute.</p></div>
+      <div class="card"><div class="top"><div><h2>How long players stay</h2><p class="sub">Share still in the game after each minute</p></div></div><div id="fCurve"></div></div>
     </div>
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Compare drop-off between groups</h2><label class="row sub">Split by <select id="fSplit"></select></label></div><div class="scroll"><table id="fSplitT"></table></div><p class="sub" style="margin-top:10px">Share of new players in each group who reached the step. Faded = fewer than 30 players, so treat it as a hint.</p></div></div>
+    <div class="card"><div class="top"><div><h2>Compare drop-off between groups</h2><p class="sub">Share of new players who reached each step. Faded = fewer than 30 players, so treat it as a hint.</p></div><label class="row sub">Split by <select id="fSplit"></select></label></div><div class="scroll"><table id="fSplitT"></table></div></div>
     <div class="g c3">
       <div class="card"><div class="top"><h2>Where players are when they leave</h2></div><div class="hb" id="fWhere"></div></div>
       <div class="card"><div class="top"><h2>The last thing they did</h2></div><div class="hb" id="fLast"></div></div>
       <div class="card"><div class="top"><h2>How long the first visit lasts</h2></div><div class="hb" id="fVisit"></div></div>
-    </div>
-    <div class="g c3">
       <div class="card"><div class="top"><h2>Every round</h2></div><div class="hb" id="fRound"></div></div>
       <div class="card"><div class="top"><h2>1v1</h2></div><div class="hb" id="fDuel"></div></div>
       <div class="card"><div class="top"><h2>Buying with Robux</h2></div><div class="hb" id="fBuy"></div></div>
@@ -186,33 +246,33 @@ td.w,th.w{text-align:left}
   </div>
 
   <div class="page" id="p-players">
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Players by group</h2><span class="row"><label class="row sub">Group by <select id="pSplit"></select></label><button class="btn" data-csv="pT">Download CSV</button></span></div><div class="scroll"><table id="pT"></table></div></div></div>
+    <div class="card"><div class="top"><div><h2>Players by group</h2><p class="sub">Press a heading to sort</p></div><div class="row"><label class="row sub">Group by <select id="pSplit"></select></label><button class="btn" data-csv="pT">Download CSV</button></div></div><div class="scroll"><table id="pT"></table></div></div>
     <div class="g c2">
       <div class="card"><div class="top"><h2>How long visits last</h2></div><div class="hb" id="pLen"></div></div>
       <div class="card"><div class="top"><h2>Rounds played before this visit</h2></div><div class="hb" id="pExp"></div></div>
     </div>
-    <div class="card"><div class="top"><h2>When players join (UTC)</h2></div><div class="scroll"><div class="heat" id="pHeat"></div></div></div>
+    <div class="card"><div class="top"><div><h2>When players join</h2><p class="sub">Hours in UTC. Darker = more visits.</p></div></div><div class="scroll"><div class="heat" id="pHeat"></div></div></div>
   </div>
 
   <div class="page" id="p-retention">
-    <div class="g c4" id="rKpis"></div>
-    <div class="card g"><div><h2 style="margin-bottom:10px">Share of new players who come back, by day</h2><div id="rCurve"></div></div></div>
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Compare groups</h2><label class="row sub">Split by <select id="rSplit"></select></label></div><div class="scroll"><table id="rSplitT"></table></div></div></div>
-    <div class="card"><div class="top"><h2>By the day they first played</h2><button class="btn" data-csv="cohT">Download CSV</button></div><div class="scroll"><table id="cohT"></table></div><p class="sub" id="rNote"></p></div>
+    <div class="strip" id="rKpis"></div>
+    <div class="card"><div class="top"><div><h2>New players who come back</h2><p class="sub">Share returning, by days since they first played</p></div></div><div id="rCurve"></div></div>
+    <div class="card"><div class="top"><div><h2>Compare groups</h2></div><label class="row sub">Split by <select id="rSplit"></select></label></div><div class="scroll"><table id="rSplitT"></table></div></div>
+    <div class="card"><div class="top"><div><h2>By the day they first played</h2><p class="sub" id="rNote"></p></div><button class="btn" data-csv="cohT">Download CSV</button></div><div class="scroll"><table id="cohT"></table></div></div>
   </div>
 
   <div class="page" id="p-money">
-    <div class="g c4" id="mKpis"></div>
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Items: seen, bought, earned</h2><button class="btn" data-csv="itemT">Download CSV</button></div><div class="scroll"><table id="itemT"></table></div><p class="sub" style="margin-top:10px">Opened = the Robux window came up. Low “bought” with many opens means people want it but not at that price or moment.</p></div></div>
+    <div class="strip" id="mKpis"></div>
     <div class="g c2">
-      <div class="card"><div class="top"><h2>Best sellers</h2></div><div class="hb" id="mSold"></div><p class="sub" id="iNote"></p></div>
+      <div class="card"><div class="top"><div><h2>Best sellers</h2><p class="sub" id="iNote"></p></div></div><div class="hb" id="mSold"></div></div>
       <div class="card"><div class="top"><h2>Top buyers</h2></div><div class="hb" id="mBuyers"></div></div>
     </div>
-    <div class="card"><div class="top"><h2>Newest sales, live</h2><button class="btn" id="bTests" aria-pressed="false">Show Studio tests</button></div><ul id="feed"></ul></div>
+    <div class="card"><div class="top"><div><h2>From window to purchase</h2><p class="sub">Opened = the Robux window came up. Many opens with few buys means people want it, but not at that price or moment.</p></div><button class="btn" data-csv="itemT">Download CSV</button></div><div class="scroll"><table id="itemT"></table></div></div>
+    <div class="card"><div class="top"><div><h2>Newest sales</h2><p class="sub">Live, whatever dates are picked</p></div><button class="btn" id="bTests" aria-pressed="false">Show Studio tests</button></div><ul id="feed"></ul></div>
   </div>
 
   <div class="page" id="p-rounds">
-    <div class="card g"><div><div class="top row" style="justify-content:space-between;margin-bottom:12px"><h2>Game modes compared</h2><button class="btn" data-csv="modeT">Download CSV</button></div><div class="scroll"><table id="modeT"></table></div><p class="sub" style="margin-top:10px">Seats = times a player sat down in a round of that mode.</p></div></div>
+    <div class="card"><div class="top"><div><h2>Game modes compared</h2><p class="sub">Seats = times a player sat down in a round of that mode</p></div><button class="btn" data-csv="modeT">Download CSV</button></div><div class="scroll"><table id="modeT"></table></div></div>
     <div class="g c3">
       <div class="card"><div class="top"><h2>1v1 results</h2></div><div class="hb" id="gDuel"></div></div>
       <div class="card"><div class="top"><h2>Wait for the first round</h2></div><div class="hb" id="gWait"></div></div>
@@ -221,7 +281,7 @@ td.w,th.w{text-align:left}
   </div>
 
   <div class="page" id="p-economy">
-    <div class="g c4" id="eKpis"></div>
+    <div class="strip" id="eKpis"></div>
     <div class="g c3">
       <div class="card"><div class="top"><h2>Where coins come from</h2></div><div class="hb" id="eIn"></div></div>
       <div class="card"><div class="top"><h2>What coins are spent on</h2></div><div class="hb" id="eOut"></div></div>
@@ -230,19 +290,19 @@ td.w,th.w{text-align:left}
   </div>
 
   <div class="page" id="p-explore">
-    <div class="card g"><div><div class="row" style="margin-bottom:14px"><label class="row sub">Show <select id="xM"></select></label><label class="row sub">by <select id="xA"></select></label><label class="row sub">and <select id="xB"></select></label><button class="btn" data-csv="xT">Download this table</button><button class="btn" id="bRaw">Download every visit</button></div><h2 id="xHead" style="margin-bottom:10px"></h2><div class="hb" id="xBars"></div></div></div>
-    <div class="card"><div class="scroll"><table id="xT"></table></div><p class="sub">Faded = fewer than 30 visits, so treat it as a hint.</p></div>
+    <div class="card"><div class="top"><div class="row"><label class="row sub">Show <select id="xM"></select></label><label class="row sub">by <select id="xA"></select></label><label class="row sub">and <select id="xB"></select></label></div><button class="btn" id="bRaw">Download every visit</button></div><h2 id="xHead" style="margin-bottom:14px"></h2><div class="hb" id="xBars"></div></div>
+    <div class="card"><div class="top"><div><h2>The same in a table</h2><p class="sub">Faded = fewer than 30 visits, so treat it as a hint.</p></div><button class="btn" data-csv="xT">Download CSV</button></div><div class="scroll"><table id="xT"></table></div></div>
   </div>
 
   <div class="page" id="p-servers">
-    <div class="g c4" id="sKpis"></div>
-    <div class="card g"><div><h2 style="margin-bottom:12px">Open servers</h2><div class="scroll"><table id="sT"></table></div><p class="sub" style="margin-top:10px">Updates every 30 seconds. Press a server to see who is on it.</p></div></div>
-    <div class="card g" id="sWho"></div>
-    <div class="card"><h2 id="cHead" style="margin-bottom:12px"></h2><div id="ccu"></div><p class="sub">5-minute steps, UTC. Kept for 3 days.</p></div>
+    <div class="strip" id="sKpis"></div>
+    <div class="card"><div class="top"><div><h2>Open servers</h2><p class="sub">Updates every 30 seconds. Press a server to see who is on it.</p></div></div><div class="scroll"><table id="sT"></table></div></div>
+    <div class="card" id="sWho"></div>
+    <div class="card"><div class="top"><div><h2 id="cHead"></h2><p class="sub">5-minute steps, UTC. Kept for 3 days.</p></div></div><div id="ccu"></div></div>
   </div>
 
   <div class="page" id="p-player">
-    <div class="card g"><div><h2 style="margin-bottom:10px">Find a player</h2><form class="row" id="pForm"><input id="pQ" placeholder="Username or user ID" aria-label="Username or user ID" autocomplete="off" spellcheck="false" style="flex:1 1 220px"><button class="btn on" type="submit">Look up</button></form><p class="sub" id="pMsg" role="status" style="margin-top:8px"></p></div></div>
+    <div class="card"><form class="row" id="pForm"><input id="pQ" placeholder="Username or user ID" aria-label="Username or user ID" autocomplete="off" spellcheck="false" style="flex:1 1 220px"><button class="btn main" type="submit">Look up</button></form><p class="sub" id="pMsg" role="status"></p></div>
     <div id="pOut"></div>
     <div class="card"><div class="top"><h2 id="pDayH">Who played</h2></div><div class="scroll"><table id="pDay"></table></div></div>
   </div>
@@ -250,6 +310,7 @@ td.w,th.w{text-align:left}
   <div class="page" id="p-roblox"><div id="rbx"></div></div>
 </div>
 </main>
+</div>
 </div>
 <div id="pop"></div><div id="tip" role="tooltip"></div>
 <script>
@@ -281,7 +342,8 @@ const dayN = d => Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
 const listDays = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; };
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const money = o => mode === 'net' ? (o?.n ?? o?.net ?? 0) : (o?.g ?? o?.gross ?? 0);
-const cut = g => mode === 'net' ? g * .7 : g;
+// one item's Robux: the game rounds the 30% fee down on each sale, so do the same
+const after = v => v.c ? Math.floor((v.g || 0) / v.c * .7) * v.c : (v.g || 0) * .7, kept = v => mode === 'net' ? after(v) : v.g || 0;
 const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
 const median = l => { if (!l.length) return null; const s = l.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const bump = (o, k, n = 1) => o[k] = (o[k] || 0) + n;
@@ -365,7 +427,7 @@ function connect() {
   get('ccu/visits', '&shallow=true').then(v => { if (ok()) { rowDays = new Set(Object.keys(v || {})); render(); } }).catch(() => { if (ok()) { rowDays = new Set(); render(); } });
   for (const d of [addDays(ccuDay, -1), addDays(ccuDay, -2)]) get('ccu/' + d).then(v => { if (v && ok()) { ccuPast[d] = v; render(); } }).catch(() => {});
 }
-function showApp(on) { $('setup').style.display = on ? 'none' : 'block'; $('app').style.display = on ? 'block' : 'none'; }
+function showApp(on) { document.body.classList.toggle('locked', !on); $('bBack').style.display = demo || conn?.url && conn?.key ? '' : 'none'; $('setup').style.display = on ? 'none' : 'block'; $('app').style.display = on ? 'block' : 'none'; }
 
 let firstSales = true;
 function onSales() {
@@ -453,7 +515,7 @@ const RND = [['Joined', 'Sat down in a round'], ['Typed', 'Typed something'], ['
 const DUEL = [['Waiting', 'Waiting'], ['Started', 'Started'], ['Finished', 'Finished'], ['JoinedRound', 'Then joined a round']];
 const VISIT = [['under1m', LEN[0][1]], ['1to3m', LEN[1][1]], ['3to5m', LEN[2][1]], ['5to10m', LEN[3][1]], ['10to20m', LEN[4][1]], ['over20m', LEN[5][1]]];
 const GIFTS = [1, 3, 5, 8, 12, 17, 25, 40, 60, 90, 120, 150, 180].map(m => ['m' + m, m + ' min']); // Config.PlayGifts.Steps
-const NOROWS = '<p class="empty">No visits to show for these dates and filters. Visit details start once the updated game is published.</p>';
+const NOROWS = '<p class="empty">No visits to show for these dates and filters. Visit details started on 22 December 2026.</p>';
 function sumInto(out, o) { for (const [k, v] of Object.entries(o || {})) { if (v && typeof v === 'object') sumInto(out[k] ??= {}, v); else out[k] = (out[k] || 0) + (+v || 0); } return out; }
 function funnelRows(rows) { // the same shape as /stats/funnels/<day>, counted from visit rows
   const f = { onboarding: {}, round: {}, duel: {}, visit: {}, modes: {}, gifts: {} };
@@ -526,7 +588,7 @@ function countRows(rows, a) { // the same counters as /stats/days, from visit ro
     if (r.w === 'loading') continue; // the counters only start once a profile loaded
     a.sessions++; a.playtime += r.s; a.timedVisits++;
     if (r.f) { a.dau++; a.timedPlayers++; if (r.n) a.new++; else a.ret++; }
-    if (r.rb) { a.payers++; for (const v of Object.values(r.rb)) { a.c += v.c || 0; a.g += v.g || 0; a.n += (v.g || 0) * .7; } }
+    if (r.rb) { a.payers++; for (const v of Object.values(r.rb)) { a.c += v.c || 0; a.g += v.g || 0; a.n += after(v); } }
   }
   return a;
 }
@@ -556,20 +618,20 @@ function comeBack(list, n, extra) {
 }
 const whole = v => fmt(v);
 const METRICS = {
-  made:  { name: 'Robux made',            show: v => fmt(v) + ' R$', f: a => a.dau || a.c ? money(a) : null },
-  dau:   { name: 'Players per day',       show: whole,  f: a => a.days && a.dau ? a.dau / a.days : null },
-  fresh: { name: 'New players',           show: whole,  f: a => a.dau ? a.new : null },
-  sess:  { name: 'Average visit',         show: minSec, f: a => a.timedVisits ? a.playtime / a.timedVisits : null, live: true },
-  d1:    { name: 'Come back next day',    show: v => (v * 100).toFixed(1) + '%', f: a => a.due ? a.back / a.due : null },
-  time:  { name: 'Playtime per player a day', show: minSec, f: a => a.timedPlayers ? a.playtime / a.timedPlayers : null, live: true },
-  conv:  { name: 'Players who buy, per day', show: v => (v * 100).toFixed(2) + '%', f: a => a.dau ? a.payers / a.dau : null },
-  arp:   { name: 'Robux per player a day', show: v => v.toFixed(2) + ' R$', f: a => a.dau ? money(a) / a.dau : null },
+  made:  { say: 'made', name: 'Robux made',            show: v => fmt(v) + ' R$', f: a => a.dau || a.c ? money(a) : null },
+  dau:   { say: 'players a day', name: 'Players per day',       show: whole,  f: a => a.days && a.dau ? a.dau / a.days : null },
+  fresh: { say: 'new players', name: 'New players',           show: whole,  f: a => a.dau ? a.new : null },
+  sess:  { say: 'average visit', name: 'Average visit',         show: minSec, f: a => a.timedVisits ? a.playtime / a.timedVisits : null, live: true },
+  d1:    { say: 'come back the next day', name: 'Come back next day',    show: v => (v * 100).toFixed(1) + '%', f: a => a.due ? a.back / a.due : null },
+  time:  { say: 'played per player a day', name: 'Playtime per player a day', show: minSec, f: a => a.timedPlayers ? a.playtime / a.timedPlayers : null, live: true },
+  conv:  { say: 'of players buy each day', name: 'Players who buy, per day', show: v => (v * 100).toFixed(2) + '%', f: a => a.dau ? a.payers / a.dau : null },
+  arp:   { say: 'made per player a day', name: 'Robux per player a day', show: v => v.toFixed(2) + ' R$', f: a => a.dau ? money(a) / a.dau : null },
 };
 if (!METRICS[metric]) metric = 'made';
 
 // numbers for a group of visit rows (Players and Explore pages)
 const count = (rows, f) => rows.reduce((a, r) => a + (f(r) ? 1 : 0), 0), total = (rows, f) => rows.reduce((a, r) => a + (f(r) || 0), 0);
-const rounds = (r, k) => inModes(r).reduce((a, [, v]) => a + (v[k] || 0), 0), robux = r => Object.values(r.rb || {}).reduce((a, v) => a + (v.g || 0), 0);
+const rounds = (r, k) => inModes(r).reduce((a, [, v]) => a + (v[k] || 0), 0), robux = r => Object.values(r.rb || {}).reduce((a, v) => a + kept(v), 0);
 const prompts = (r, k) => Object.values(r.pr || {}).reduce((a, v) => a + (v[k] || 0), 0);
 const share = (a, b) => b ? a / b : null, p1 = v => (v * 100).toFixed(1) + '%', d1 = v => v.toFixed(1);
 const GROUP = {
@@ -584,8 +646,8 @@ const GROUP = {
   rounds:  { name: 'Rounds per visit', show: d1, f: l => share(total(l, r => rounds(r, 'j')), l.length) },
   quit:    { name: 'Rounds left halfway', show: p1, f: l => share(total(l, r => rounds(r, 'q')), total(l, r => rounds(r, 'j'))) },
   words:   { name: 'Words right per round', show: d1, f: l => share(total(l, r => rounds(r, 'words')), total(l, r => rounds(r, 'n'))) },
-  robux:   { name: 'Robux made', show: v => fmt(v) + ' R$', f: l => cut(total(l, robux)), add: true },
-  perv:    { name: 'Robux per 100 visits', show: d1, f: l => share(cut(total(l, robux)) * 100, l.length) },
+  robux:   { name: 'Robux made', show: v => fmt(v) + ' R$', f: l => total(l, robux), add: true },
+  perv:    { name: 'Robux per 100 visits', show: d1, f: l => share(total(l, robux) * 100, l.length) },
   buys:    { name: 'Visits with a purchase', show: v => (v * 100).toFixed(2) + '%', f: l => share(count(l, r => r.rb), l.length) },
   seen:    { name: 'Visits that open a Robux window', show: p1, f: l => share(count(l, r => r.pr), l.length) },
   yes:     { name: 'Robux windows that end in a purchase', show: p1, f: l => share(total(l, r => prompts(r, 'b')), total(l, r => prompts(r, 's'))) },
@@ -603,30 +665,53 @@ const O = ['var(--o1)', 'var(--o2)', 'var(--o3)', 'var(--o4)', 'var(--o5)'];
 const hbars = (rows, none = NOROWS) => rows.length ? rows.map(([l, v, t, tip, thin]) => `<div class="${thin ? 'thin' : ''}"${tip ? ` tabindex="0" data-t="${esc(tip)}"` : ''}><div class="l"><span>${esc(l)}</span><b>${esc(t)}</b></div><div class="t"><i style="width:${Math.min(100, Math.max(0, v * 100 || 0))}%"></i></div></div>`).join('') : none;
 const funnelBars = (steps, o, base) => steps.some(([k]) => o?.[k]) ? hbars(steps.map(([k, name], i) => { const v = o[k] || 0, b = i ? o[steps[i - 1][0]] || 0 : 0; return [name, base ? v / base : 0, pct(v, base), `${fmt(v)} of ${fmt(base)}${b > v ? `\n${fmt(b - v)} lost since the step before (${pct(b - v, b)})` : ''}`]; })) : NOROWS;
 const tally = (o, name = x => x, show = fmt, n = 8) => { const all = Object.entries(o).sort((a, b) => b[1] - a[1]), t = sum(o), top = Math.max(1, ...all.map(x => x[1])); const rest = all.slice(n).reduce((a, x) => a + x[1], 0); return hbars([...all.slice(0, n), ...(rest ? [['\0', rest]] : [])].map(([k, v]) => [k === '\0' ? 'Everything else' : name(k), v / top, show(v), `${fmt(v)} · ${pct(v, t)} of all`])); };
-const ticks = top => { const p = 10 ** Math.floor(Math.log10(top / 4 || 1)), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x * 4 >= top) || p; return [0, 1, 2, 3, 4].map(i => i * s); };
+const ticks = top => { const p = 10 ** Math.floor(Math.log10(top / 5 || 1)), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x * 5 >= top * .999) || p; return Array.from({ length: Math.ceil(top / s * .999) + 1 }, (_, i) => i * s); };
+// the frame both charts share: dashed gridlines, day labels, and one hover zone per point
+function frame(series, labels, show, W, H, max, tk, X, L, B, w, marks) {
+  const n = labels.length, every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 76))), Y = v => 8 + (1 - v / max) * (H - B - 8);
+  return tk.map((t, i) => `<line x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"${i ? ' stroke-dasharray="3 4"' : ''}/><text x="${L - 10}" y="${Y(t) + 4}" text-anchor="end">${esc(show(t))}</text>`).join('')
+    + labels.map((l, i) => (i % every || n - 1 - i < every * .6 && i !== n - 1 ? '' : `<text x="${X(i)}" y="${H - 3}" text-anchor="${w < 40 && i === n - 1 && n > 1 ? 'end' : w < 40 && !i ? 'start' : 'middle'}">${esc(l)}</text>`)
+      + `<g class="hit" tabindex="-1" data-t="${esc(l + series.map(s => '\n' + (s.v[i] == null ? 'no data' : show(s.v[i])) + ' ' + s.name).join(''))}"><rect x="${X(i) - w / 2}" y="0" width="${w}" height="${H - B}" fill="transparent"/>${marks(i, Y)}</g>`).join('');
+}
+const legend = (series, dash) => series.length > 1 ? `<div class="lg">${series.map((s, i) => `<span><i${dash && i ? ` class="dash" style="border-color:${s.c}"` : ` style="background:${s.c}"`}></i>${esc(s.name)}</span>`).join('')}</div>` : '';
 // series: [{ name, v: [numbers or null], c: color }], labels: one per point
-function lines(el, series, labels, show, { area = true, top, H = 230 } = {}) {
+function lines(el, series, labels, show, { area = true, top, H = 240 } = {}) {
   const all = series.flatMap(s => s.v).filter(v => v != null);
   if (!all.length) { el.innerHTML = NOROWS; return; }
-  const W = Math.max(280, el.clientWidth || 600), n = labels.length, tk = ticks(top || Math.max(...all) || 1), max = tk[4], L = Math.max(...tk.map(t => show(t).length)) * 7 + 10, B = 24, R = 8;
+  const W = Math.max(280, el.clientWidth || 600), n = labels.length, tk = ticks(top || Math.max(...all) || 1), max = tk.at(-1), L = Math.max(...tk.map(t => show(t).length)) * 7 + 12, B = 26, R = 8;
   const X = i => n < 2 ? (L + W - R) / 2 : L + i / (n - 1) * (W - L - R), Y = v => 8 + (1 - v / max) * (H - B - 8);
   const path = v => { let d = '', pen = false; v.forEach((y, i) => { if (y == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; }); return d; };
-  const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 76))), w = n < 2 ? W - L : (W - L - R) / (n - 1), a = series[0].v, i0 = a.findIndex(v => v != null), i1 = a.findLastIndex(v => v != null);
-  el.innerHTML = (series.length > 1 ? `<div class="lg">${series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)}</span>`).join('')}</div>` : '')
-    + `<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series[0].name)}">${tk.map(t => `<line x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(show(t))}</text>`).join('')}`
-    + (area && i0 >= 0 && a.slice(i0, i1 + 1).every(v => v != null) ? `<path d="${path(a)}L${X(i1)} ${Y(0)}L${X(i0)} ${Y(0)}Z" fill="var(--o1)" opacity=".1"/>` : '')
+  const w = n < 2 ? W - L : (W - L - R) / (n - 1), a = series[0].v, i0 = a.findIndex(v => v != null), i1 = a.findLastIndex(v => v != null), g = 'g_' + el.id;
+  el.innerHTML = legend(series) + `<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series[0].name)}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--o1)" stop-opacity=".2"/><stop offset="1" stop-color="var(--o1)" stop-opacity="0"/></linearGradient></defs>`
+    + (area && i0 >= 0 && a.slice(i0, i1 + 1).every(v => v != null) ? `<path d="${path(a)}L${X(i1)} ${Y(0)}L${X(i0)} ${Y(0)}Z" fill="url(#${g})"/>` : '')
     + series.slice().reverse().map(s => `<path d="${path(s.v)}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${s.v.map((v, i) => v != null && s.v[i - 1] == null && s.v[i + 1] == null ? `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.c}"/>` : '').join('')}`).join('')
-    + labels.map((l, i) => (i % every || n - 1 - i < every * .6 && i !== n - 1 ? '' : `<text x="${X(i)}" y="${H - 4}" text-anchor="${i === n - 1 && n > 1 ? 'end' : i ? 'middle' : 'start'}">${esc(l)}</text>`)
-      + `<g class="hit" tabindex="-1" data-t="${esc(l + series.map(s => '\n' + (s.v[i] == null ? 'no data' : show(s.v[i])) + ' ' + s.name).join(''))}"><rect x="${X(i) - w / 2}" y="0" width="${w}" height="${H - B}" fill="transparent"/><line class="on" x1="${X(i)}" x2="${X(i)}" y1="8" y2="${H - B}" stroke="var(--mute)"/>${series.map(s => s.v[i] == null ? '' : `<circle class="on" cx="${X(i)}" cy="${Y(s.v[i])}" r="5" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('')}</g>`).join('') + '</svg>';
+    + frame(series, labels, show, W, H, max, tk, X, L, B, w, i => `<line class="on" x1="${X(i)}" x2="${X(i)}" y1="8" y2="${H - B}" stroke="var(--s2)" stroke-dasharray="3 3"/>${series.map(s => s.v[i] == null ? '' : `<circle class="on" cx="${X(i)}" cy="${Y(s.v[i])}" r="5" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('')}`) + '</svg>';
+}
+// one bar per day, the best one solid; the days before are a dashed line over them
+function bars(el, series, labels, show, { H = 280 } = {}) {
+  const all = series.flatMap(s => s.v).filter(v => v != null);
+  if (!all.length) { el.innerHTML = NOROWS; return; }
+  const W = Math.max(280, el.clientWidth || 600), n = labels.length, tk = ticks(Math.max(...all) || 1), max = tk.at(-1), L = Math.max(...tk.map(t => show(t).length)) * 7 + 12, B = 26, w = (W - L) / n, bw = Math.min(46, w * .68);
+  const X = i => L + w * (i + .5), Y = v => 8 + (1 - v / max) * (H - B - 8), a = series[0].v, best = Math.max(...a.filter(v => v != null)), old = series[1]?.v || [], g = 'g_' + el.id;
+  let d = '', pen = false; old.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i) - w / 2} ${Y(v)}H${X(i) + w / 2}`; pen = true; });
+  el.innerHTML = legend(series, true) + `<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series[0].name)}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--o2)"/><stop offset="1" stop-color="var(--o4)"/></linearGradient></defs>`
+    + frame(series, labels, show, W, H, max, tk, X, L, B, w, i => { const v = a[i]; if (!v) return ''; const h = Math.max(2, Y(0) - Y(v)), r = Math.min(5, bw / 2, h); return `<path class="bar" d="M${X(i) - bw / 2} ${Y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="${v === best ? 'var(--o1)' : `url(#${g})`}"/>`; })
+    + (d ? `<path d="${d}" fill="none" stroke="var(--s2)" stroke-width="1.500" stroke-dasharray="4 3" pointer-events="none"/>` : '') + '</svg>';
+}
+function spark(v) {
+  const on = v.map((y, i) => [i, y]).filter(p => p[1] != null); if (on.length < 3) return '';
+  const lo = Math.min(...on.map(p => p[1])), hi = Math.max(...on.map(p => p[1])), pts = on.map(([i, y]) => [i / (v.length - 1) * 72 + 2, 27 - (hi > lo ? (y - lo) / (hi - lo) : .5) * 24]);
+  return `<svg class="spark" viewBox="0 0 76 30" aria-hidden="true"><path d="M${pts.map(p => p.map(x => x.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--o1)" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="2.500" fill="var(--o1)"/></svg>`;
 }
 function donut(el, parts, middle) { // parts: [name, value], biggest first; the 5th slot is everything else
   const t = parts.reduce((a, p) => a + p[1], 0); if (!t) { el.innerHTML = NOROWS; return; }
   if (parts.length > 5) parts = [...parts.slice(0, 4), ['Everything else', parts.slice(4).reduce((a, p) => a + p[1], 0)]];
-  let at = 0; const C = 2 * Math.PI * 70;
-  el.innerHTML = `<svg viewBox="0 0 180 180" style="display:block;max-width:210px;margin:0 auto 10px">${parts.map(([n, v], i) => { const len = v / t * C, s = `<circle cx="90" cy="90" r="70" fill="none" stroke="${O[i]}" stroke-width="17" stroke-dasharray="${Math.max(1, len - (parts.length > 1 ? 3 : 0))} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 90 90)" data-t="${esc(`${n}\n${fmt(v)} · ${pct(v, t)}`)}"/>`; at += len; return s; }).join('')}<text x="90" y="84" text-anchor="middle">${esc(middle)}</text><text x="90" y="106" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">${fmt(t)}</text></svg>`
-    + `<div class="lgd">${parts.map(([n, v], i) => `<div><i style="background:${O[i]}"></i><span>${esc(n)}</span><b>${pct(v, t)}</b></div>`).join('')}</div>`;
+  let at = 0; const C = 2 * Math.PI * 68;
+  el.innerHTML = `<div class="pie"><svg viewBox="0 0 180 180" style="display:block;width:100%">${parts.map(([n, v], i) => { const len = v / t * C, s = `<circle cx="90" cy="90" r="68" fill="none" stroke="${O[i]}" stroke-width="24" stroke-dasharray="${Math.max(1, len - (parts.length > 1 ? 4 : 0))} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 90 90)" data-t="${esc(`${n}\n${fmt(v)} · ${pct(v, t)}`)}"/>`; at += len; return s; }).join('')}<text x="90" y="82" text-anchor="middle" style="font-size:13px">${esc(middle)}</text><text x="90" y="106" text-anchor="middle" style="font-size:23px;font-weight:500;letter-spacing:-.03em;fill:var(--ink)">${fmt(t)}</text></svg>`
+    + `<div class="lgd">${parts.map(([n, v], i) => `<div><i style="background:${O[i]}"></i><span>${esc(n)}</span><b>${pct(v, t)}</b></div>`).join('')}</div></div>`;
 }
-const kpi = (label, value, sub = '') => `<div class="card kpi"><small>${esc(label)}</small><b>${esc(value)}</b><em>${sub}</em></div>`;
+const kpi = (label, value, sub = '') => `<div class="kpi"><small title="${esc(label)}">${esc(label)}</small><b title="${esc(value)}">${esc(value)}</b><em>${sub}</em></div>`;
+const facts = rows => `<div class="facts">${rows.filter(r => r[1] != null && r[1] !== '').map(([n, v]) => `<div><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
 // cols: [name, r => value, show, left?]; sortable by pressing a heading
 const sorts = {};
 function table(id, cols, rows, { cls = () => '', attr = () => '', none = 'Nothing to show for these dates and filters.', keep } = {}) {
@@ -641,6 +726,7 @@ function saveCsv(rows, name) {
 
 // ---------- pages ----------
 const I = { overview: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', dropoff: '<path d="M3 4h18l-7 9v6l-4 2v-8z"/>', players: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"/>', retention: '<path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/>', money: '<circle cx="12" cy="12" r="9"/><path d="M15 9c-1-1-5-1.500-5 1s5 1.500 5 4-4 2.500-6 1M12 6v12"/>', rounds: '<path d="M4 7h16v10H4zM8 11v2M7 12h2M15 12h.01M17 12h.01"/>', economy: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>', explore: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>', servers: '<rect x="3" y="4" width="18" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/><path d="M7 7.500h.01M7 16.500h.01"/>', player: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>', roblox: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+const NAV = [['', ['overview']], ['Players', ['dropoff', 'players', 'retention']], ['Game', ['rounds', 'economy', 'money', 'explore']], ['Live', ['servers', 'player']], ['Source', ['roblox']]];
 const PAGES = { overview: 'Overview', dropoff: 'Drop-off', players: 'Players', retention: 'Retention', money: 'Money', rounds: 'Rounds', economy: 'Coins', explore: 'Explore', servers: 'Live servers', player: 'Player lookup', roblox: 'Roblox data' };
 const NOFILTER = ['servers', 'player', 'roblox'];
 
@@ -665,11 +751,13 @@ function draw() {
   if (usesRows) needDays([...w.list, ...(filtered() && w.prev ? w.prev : []), ...(page === 'retention' || filtered() ? listDays(w.from < w.first ? w.first : w.from, today) : [])]);
   const missing = usesRows && !demo ? w.list.filter(d => rowDays?.has(d) && !rowsOf(d)).length : 0;
   $('app').classList.toggle('busy', missing > 0 && filtered());
-  $('bar').style.display = usesRows ? '' : 'none';
+  $('bar').style.display = $('presets').style.display = usesRows ? '' : 'none';
+  const on = Object.values(db.live?.servers || {}).filter(s => t - s.t < 90);
+  $('onNow').textContent = `${fmt(total(on, s => s.p))} playing on ${on.length} server${on.length === 1 ? '' : 's'}`;
 
   const versus = !w.prev ? '' : w.prev.length > 1 ? `the ${w.prev.length} days before` : w.partial ? 'yesterday' : 'the day before';
   const days = w.from === w.to ? nice(w.from) : `${nice(w.from < w.first ? w.first : w.from)} to ${nice(w.to)}`, have = w.list.filter(d => rowsOf(d)?.length);
-  $('note').textContent = (w.list.length ? `${days} (UTC).` : 'No data for these dates.')
+  $('note').textContent = !usesRows ? { servers: 'What every open server is doing right now.', player: 'Everything on record about one player.', roblox: 'Numbers only Roblox can see: impressions, clicks, ages, crashes.' }[page] : (w.list.length ? `${days} (UTC).` : 'No data for these dates.')
     + (w.list.length && w.list.length < w.wanted ? ` Tracking only started ${nice(w.first)}.` : '')
     + (w.prev ? w.partial ? ' Today isn’t over, so compare with care.' : ` Compared with ${versus}.` : '')
     + (missing ? ` Loading visits, ${missing} day${missing > 1 ? 's' : ''} to go.` : filtered() ? ` ${fmt(rowsIn(w.list).length)} visits match your filters.` : '')
@@ -679,23 +767,27 @@ function draw() {
 }
 
 function overview(w, versus, today) {
-  const a = agg(w.list), before = w.prev ? agg(w.prev) : null;
-  $('kpis').innerHTML = Object.entries(METRICS).map(([k, m]) => { const v = m.f(a); return `<button class="card kpi" data-m="${k}" aria-pressed="${k === metric}"><small>${m.name}</small><b>${v == null ? '–' : esc(m.show(v))}</b><em>${delta(m, v, before && m.f(before), w, versus)}</em></button>`; }).join('');
+  const a = agg(w.list), before = w.prev ? agg(w.prev) : null, shown = tableDays(w).reverse(), daily = shown.map(d => agg([d]));
+  { // the page title says the picked number in words
+    const m = METRICS[metric], v = m.f(a), o = before && m.f(before), ch = v != null && o && !w.partial ? Math.round((v / o - 1) * 100) : null;
+    $('title').innerHTML = v == null ? 'Overview' : `${esc(m.show(v))} ${m.say}${ch == null ? { today: '<span> so far today</span>', yesterday: '<span> yesterday</span>', all: '<span> since tracking began</span>', custom: '' }[span.k] ?? `<span> in the last ${w.wanted} days</span>` : `<span>, </span><span class="${ch > 0 ? 'gain' : ch < 0 ? 'loss' : ''}">${ch > 0 ? `up ${ch}%` : ch < 0 ? `down ${-ch}%` : 'no change'}</span> <span>on ${versus}</span>`}`;
+  }
+  $('kpis').innerHTML = Object.entries(METRICS).map(([k, m]) => { const v = m.f(a); return `<button class="kpi" data-m="${k}" aria-pressed="${k === metric}"><small>${m.name}</small>${spark(daily.map(x => m.f(x)))}<b>${v == null ? '–' : esc(m.show(v))}</b><em>${delta(m, v, before && m.f(before), w, versus)}</em></button>`; }).join('');
 
   // the picked number day by day, with the days before underneath (a single day is shown with the two weeks before it)
-  const m = METRICS[metric], shown = tableDays(w).reverse(), weekly = shown.length > 92, step = weekly ? 7 : 1, pts = [], old = [];
+  const m = METRICS[metric], weekly = shown.length > 92, step = weekly ? 7 : 1, pts = [], old = [];
   for (let i = 0; i < shown.length; i += step) { pts.push(shown.slice(i, i + step)); if (w.prev && w.wanted > 1) old.push(w.prev.slice(i, i + step)); }
   const v = pts.map(g => m.f(agg(g)));
   $('tHead').textContent = `${m.name}, ${weekly ? 'week by week' : 'day by day'}`;
   const best = v.reduce((b, x, i) => x != null && (b < 0 || x > v[b]) ? i : b, -1);
   $('tNote').textContent = best < 0 ? '' : `Highest: ${m.show(v[best])}, ${weekly ? 'week of ' : ''}${nice(pts[best][0])}` + (shown.at(-1) === today ? '. Today isn’t finished' : '');
-  lines($('trend'), [{ name: old.length ? 'these dates' : m.name.toLowerCase(), v, c: O[0] }, ...(old.length ? [{ name: 'the days before', v: old.map(g => m.f(agg(g))), c: O[1] }] : [])], pts.map(g => nice(g[0])), m.show, { H: 260 });
+  (pts.length > 45 ? lines : bars)($('trend'), [{ name: old.length ? 'these dates' : m.name.toLowerCase(), v, c: O[0] }, ...(old.length ? [{ name: 'the days before', v: old.map(g => m.f(agg(g))), c: 'var(--s2)' }] : [])], pts.map(g => nice(g[0])), m.show, { H: 280 });
 
   // the month's goal is always the real calendar month, filters or not
   const goal = store.get('goal', 10000), month = today.slice(0, 7), made = Object.entries(db.stats?.days || {}).filter(([d]) => d.startsWith(month)).reduce((s, [, o]) => s + money(o), 0);
-  const dayNow = +today.slice(8) - 1 + now() % 86400 / 86400, inMonth = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(), pace = dayNow > 0 ? made / dayNow * inMonth : 0, q = Math.min(1, made / goal), arc = Math.PI * 80;
-  $('goal').innerHTML = `<svg viewBox="0 0 200 112" style="display:block;max-width:280px;margin:0 auto" role="img" aria-label="${pct(made, goal)} of the goal"><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--o4)" stroke-width="22"/><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--o1)" stroke-width="22" stroke-dasharray="${q * arc} ${arc * 2}"/><text x="100" y="92" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink)">${pct(made, goal)}</text></svg>
-    <p style="text-align:center;margin:10px 0 14px">${made >= goal ? 'Goal reached.' : pace >= goal ? 'On pace to reach it.' : `At this pace the month ends at ${fmt(pace)} R$.`}</p><div class="g c2" style="margin:0;gap:2px;text-align:center"><div style="background:var(--wash);padding:9px;border-radius:9px 0 0 9px"><div class="sub">Goal</div><b>${fmt(goal)} R$</b></div><div style="background:var(--wash);padding:9px;border-radius:0 9px 9px 0"><div class="sub">Made (${mode})</div><b>${fmt(made)} R$</b></div></div>`;
+  const dayNow = +today.slice(8) - 1 + now() % 86400 / 86400, inMonth = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(), pace = dayNow > 0 ? made / dayNow * inMonth : 0, q = Math.min(1, made / goal), left = inMonth - Math.floor(dayNow);
+  $('goal').innerHTML = `<div class="big">${pct(made, goal)}</div><div class="sub">${fmt(made)} of ${fmt(goal)} R$ (${mode === 'net' ? 'after' : 'before'} the 30% fee)</div><div class="tick" role="img" aria-label="${pct(made, goal)} of the goal">${Array.from({ length: 40 }, (_, i) => `<i${i < Math.round(q * 40) ? ' class="f"' : ''}></i>`).join('')}</div>`
+    + facts([['At this pace the month ends at', fmt(pace) + ' R$'], [made >= goal ? 'Goal' : 'Still to go', made >= goal ? 'Reached' : fmt(goal - made) + ' R$'], ['Needed per day', made >= goal ? null : fmt((goal - made) / Math.max(1, left)) + ' R$'], ['Days left', String(left)]]);
 
   const rows = rowsIn(w.list), c = groupBy(rows, 'country');
   $('oCountry').innerHTML = hbars(c.slice(0, 6).map(([k, l]) => [labelOf('country', k), l.length / rows.length, pct(l.length, rows.length), `${fmt(l.length)} visits, ${minSec(GROUP.avg.f(l))} average`]));
@@ -725,11 +817,11 @@ function dropoff(w) {
   // who stopped at the picked step
   const here = fresh.filter(r => furthest(r) === step), name = ONB[step][1], after = here.map(r => r.s - (r.ob[ONB[step][0]] || 0)), took = fresh.filter(r => r.ob?.[ONB[step][0]] != null).map(r => r.ob[ONB[step][0]]);
   const over = dim => { const all = groupBy(fresh, dim).filter(([, l]) => l.length >= MIN), base = here.length / fresh.length; return all.map(([k, l]) => [k, count(l, r => furthest(r) === step) / l.length, l.length]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, s, n]) => [labelOf(dim, k), s, asPct(s), `${asPct(s)} of ${fmt(n)} new players stop here\nEveryone: ${asPct(base)}`, n < THIN]); };
-  $('fDetail').innerHTML = `<div class="top"><h2>Players who got no further than “${esc(name)}”</h2></div>` + (here.length ? `<div class="g c3" style="gap:10px"><div><small class="sub">Stopped here</small><div style="font-size:22px;font-weight:700">${fmt(here.length)}</div><span class="sub">${pct(here.length, fresh.length)} of new players</span></div><div><small class="sub">Half reach it within</small><div style="font-size:22px;font-weight:700">${minSec(median(took))}</div><span class="sub">after joining</span></div><div><small class="sub">Half are gone</small><div style="font-size:22px;font-weight:700">${minSec(median(after))}</div><span class="sub">after this step</span></div></div>
-    <div class="g c2" style="margin:0"><div><h3>Most likely to stop here, by device</h3><div class="hb">${hbars(over('device'), '<p class="empty">Too few players per device.</p>')}</div></div><div><h3>By country</h3><div class="hb">${hbars(over('country'), '<p class="empty">Too few players per country.</p>')}</div></div></div>` : fresh.length ? '<p class="empty">Nobody stopped at this step in these dates.</p>' : NOROWS);
+  $('fDetail').innerHTML = `<div class="top"><h2>Players who got no further than “${esc(name)}”</h2></div>` + (here.length ? `<div class="strip" style="grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:none;margin-bottom:18px">${kpi('Stopped here', fmt(here.length), pct(here.length, fresh.length) + ' of new')}${kpi('Half reach it within', minSec(median(took)), 'after joining')}${kpi('Half are gone', minSec(median(after)), 'after this step')}</div>
+    <div class="g c2" style="margin:0"><div><h3 style="margin-bottom:10px">Most likely to stop here, by device</h3><div class="hb">${hbars(over('device'), '<p class="empty">Too few players per device.</p>')}</div></div><div><h3 style="margin-bottom:10px">By country</h3><div class="hb">${hbars(over('country'), '<p class="empty">Too few players per country.</p>')}</div></div></div>` : fresh.length ? '<p class="empty">Nobody stopped at this step in these dates.</p>' : NOROWS);
 
   const mins = Array.from({ length: 31 }, (_, i) => i), stay = l => l.length ? mins.map(m => count(l, r => r.s >= m * 60) / l.length) : mins.map(() => null), back = rows.filter(r => !r.n && r.w !== 'loading');
-  lines($('fCurve'), [{ name: 'new players', v: stay(fresh), c: O[0] }, { name: 'returning players', v: stay(back), c: O[1] }], mins.map(m => m + ' min'), asPct, { area: false, top: 1 });
+  lines($('fCurve'), [{ name: 'new players', v: stay(fresh), c: O[0] }, { name: 'returning players', v: stay(back), c: 'var(--s2)' }], mins.map(m => m + ' min'), asPct, { area: false, top: 1 });
 
   const dim = splitOptions('fSplit', Object.keys(DIMS).filter(d => !['type', 'day', 'hour', 'last', 'length', 'where'].includes(d)), 'device');
   const reach = (l, i) => share(count(l, r => r.ob?.[ONB[i][0]] != null), l.length);
@@ -787,13 +879,13 @@ function moneyPage(w, versus) {
   if (own) for (const r of rows) for (const [k, v] of Object.entries(r.rb || {})) { const o = sold[k] ??= { g: 0, c: 0 }; o.g += v.g || 0; o.c += v.c || 0; }
   else if (span.k === 'all') Object.assign(sold, db.stats?.items); else for (const s of real) { const o = sold[s.item] ??= { g: 0, c: 0 }; o.g += s.gross || 0; o.c++; }
   const best = Object.entries(sold).sort((x, y) => (y[1].g || 0) - (x[1].g || 0)).slice(0, 10), top = Math.max(1, ...best.map(([, v]) => v.g || 0));
-  $('mSold').innerHTML = hbars(best.map(([k, v]) => [k, (v.g || 0) / top, fmt(cut(v.g || 0)) + ' R$', `${fmt(v.c)} sold`]), '<p class="empty">Nothing sold in these dates.</p>');
+  $('mSold').innerHTML = hbars(best.map(([k, v]) => [k, (v.g || 0) / top, fmt(kept(v)) + ' R$', `${fmt(v.c)} sold`]), '<p class="empty">Nothing sold in these dates.</p>');
   const who = {}; for (const s of real) { const o = who[s.uid ?? s.buyer] ??= { name: s.buyer, m: 0, c: 0 }; o.m += money(s); o.c++; }
   const people = Object.values(who).sort((x, y) => y.m - x.m), pt = people[0]?.m || 1;
   $('mBuyers').innerHTML = hbars(people.slice(0, 10).map(p => [p.name, p.m / pt, fmt(p.m) + ' R$', `${fmt(p.c)} purchases`]), '<p class="empty">No buyers in these dates.</p>') + (people.length ? `<p class="sub">${fmt(people.length)} buyers, ${pct(count(people, p => p.c > 1), people.length)} bought more than once.${own ? ' This list ignores your filters.' : ''}</p>` : '');
   $('iNote').textContent = !own && Object.keys(db.sales || {}).length >= SALES_MAX && utcDay(Math.min(...Object.values(db.sales).map(s => s.t))) > w.from ? `${span.k === 'all' ? 'Top buyers use' : 'These lists use'} your newest ${fmt(SALES_MAX)} sales only.` : '';
   const newest = listOf(db); // always the live feed, whatever dates are picked
-  $('feed').innerHTML = newest.length ? newest.slice(0, 50).map(s => `<li class="${s._fresh ? 'new' : ''}"><span class="amt">+${fmt(money(s))}</span><div>${esc(s.item)}${s.test ? ' <span class="pill flat">TEST</span>' : ''}${s.kind === 'pass' || s.kind === 'gift' ? ` <span class="pill flat">${s.kind}</span>` : ''}${s.source === 'website' ? ' <span class="pill flat">website</span>' : ''}<div class="sub">${esc(s.buyer)} paid ${fmt(s.gross)} R$</div></div><span class="sub">${ago(s.t)}</span></li>`).join('') : '<li class="empty" style="display:block">No sales yet.</li>';
+  $('feed').innerHTML = newest.length ? newest.slice(0, 50).map(s => `<li class="${s._fresh ? 'new' : ''}"><i><svg class="i" viewBox="0 0 24 24">${s.kind === 'gift' ? '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-3-4s3 4 3 4 1-4 3-4 2 4-3 4"/>' : s.kind === 'pass' ? '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10"/>' : I.money}</svg></i><div>${esc(s.item)}${s.test ? ' <span class="pill flat">TEST</span>' : ''}${s.kind === 'pass' || s.kind === 'gift' ? ` <span class="pill flat">${s.kind}</span>` : ''}${s.source === 'website' ? ' <span class="pill flat">website</span>' : ''}<div class="sub">${esc(s.buyer)} paid ${fmt(s.gross)} R$</div></div><div class="amt">+${fmt(money(s))} R$<div class="sub" style="font-weight:400">${ago(s.t)}</div></div></li>`).join('') : '<li class="empty" style="display:block">No sales yet.</li>';
   for (const s of newest) s._fresh = false;
 }
 
@@ -835,7 +927,7 @@ function explore(w) {
 
 // ---------- live servers + player lookup (names: owner only, the view password can't read /owner) ----------
 let owner = { servers: null, days: {} };
-const OWNER_ONLY = '<p class="empty">Names are only shown to the owner. Press Connection and connect with the database secret to see them.</p>';
+const OWNER_ONLY = '<p class="empty">Names are only shown to the owner. Press the link button at the top right and connect with the database secret to see them.</p>';
 async function pollServers() { if (demo || !isOwner() || page !== 'servers' || document.hidden) return; const c = conn; try { const s = await get('owner/servers'); if (c === conn) { owner.servers = s || {}; render(); } } catch {} }
 setInterval(pollServers, 30000);
 const STATES = { Waiting: 'Waiting for players', Intermission: 'Between rounds', Countdown: 'Starting', Playing: 'Playing', Gap: 'Playing', Results: 'Results' };
@@ -844,20 +936,20 @@ function servers(w, versus, today) {
   const slots = db.ccu || {}, base = Math.floor(dayN(today) * 288), curve = (o, b) => Array.from({ length: 288 }, (_, i) => o?.[b + i] == null ? null : sum(o[b + i])), c = curve(slots, base), y = curve(ccuPast[addDays(today, -1)], base - 288);
   const sales = listOf(db).filter(s => !s.test && t - s.t < 3600);
   $('sKpis').innerHTML = kpi('Playing now', fmt(ccu), `${list.length} server${list.length === 1 ? '' : 's'}`) + kpi('Peak today', fmt(Math.max(ccu, ...c.map(v => v || 0))), '') + kpi('Players per server', list.length ? d1(ccu / list.length) : '–', '') + kpi('Robux in the last hour', fmt(total(sales, money)) + ' R$', `${sales.length} sale${sales.length === 1 ? '' : 's'}`);
-  table('sT', [['Server', r => r.id], ['Players', r => r.p, fmt], ['Doing', r => STATES[r.st] || r.st, null, true], ['Mode', r => /Playing|Gap|Countdown|Results/.test(r.st) ? MODES[r.m] || r.m : null, null, true], ['Word', r => /Playing|Gap/.test(r.st) ? r.wi : null], ['Still in (bots too)', r => /Playing|Gap/.test(r.st) && r.of ? r.al : null], ['Open for', r => r.up ? t - r.up : null, minSec], ['Ping', r => r.pg, v => v + ' ms'], ['Server speed', r => r.fps, v => v + ' fps'], ['Kind', r => r.k, cap, true], ['Version', r => r.v, v => 'v' + v]], list, { cls: r => 'pick' + (r.id === serverPick ? ' sel' : ''), attr: r => `data-server="${esc(r.id)}" tabindex="0"`, none: 'No servers open right now.' });
   if (!list.some(s => s.id === serverPick)) serverPick = list[0]?.id ?? null;
+  table('sT', [['Server', r => r.id], ['Players', r => r.p, fmt], ['Doing', r => STATES[r.st] || r.st, null, true], ['Mode', r => /Playing|Gap|Countdown|Results/.test(r.st) ? MODES[r.m] || r.m : null, null, true], ['Word', r => /Playing|Gap/.test(r.st) ? r.wi : null], ['Still in (bots too)', r => /Playing|Gap/.test(r.st) && r.of ? r.al : null], ['Open for', r => r.up ? t - r.up : null, minSec], ['Ping', r => r.pg, v => v + ' ms'], ['Server speed', r => r.fps, v => v + ' fps'], ['Kind', r => r.k, cap, true], ['Version', r => r.v, v => 'v' + v]], list, { cls: r => 'pick' + (r.id === serverPick ? ' sel' : ''), attr: r => `data-server="${esc(r.id)}" tabindex="0"`, none: 'No servers open right now.' });
   const on = Object.entries(owner.servers?.[serverPick] || {}).map(([u, p]) => ({ u, ...p }));
-  $('sWho').innerHTML = `<div><h2 style="margin-bottom:12px">${serverPick ? `On server ${esc(serverPick)}` : 'On this server'}</h2>${isOwner() ? '<div class="scroll"><table id="whoT"></table></div>' : OWNER_ONLY}</div>`;
+  $('sWho').innerHTML = `<div><h2 style="margin-bottom:14px">${serverPick ? `On server ${esc(serverPick)}` : 'On this server'}</h2>${isOwner() ? '<div class="scroll"><table id="whoT"></table></div>' : OWNER_ONLY}</div>`;
   if (isOwner()) table('whoT', [['Player', r => r.n], ['Here for', r => t - r.t, minSec], ['Last thing they did', r => r.x, null, true], ['Device', r => r.d, cap, true], ['Country', r => r.c, regionName, true], ['New', r => r.nw ? 'Yes' : 'No', null, true], ['Rounds before', r => r.lv, fmt], ['Coins', r => r.cb, fmt]], on, { cls: () => 'pick', attr: r => `data-player="${esc(r.u)}" tabindex="0"`, none: owner.servers ? 'Nobody on this server.' : 'Loading…' });
   $('cHead').textContent = `Players online today${y.some(v => v != null) ? ', against yesterday' : ''}`;
   const s = c.map((_, i) => i).filter(i => i % 3 === 0), at = o => s.map(i => { const v = o.slice(i, i + 3).filter(x => x != null); return v.length ? Math.max(...v) : null; });
-  lines($('ccu'), [{ name: 'today', v: at(c), c: O[0] }, ...(y.some(v => v != null) ? [{ name: 'yesterday', v: at(y), c: O[1] }] : [])], s.map(i => `${String(Math.floor(i / 12)).padStart(2, '0')}:${String(i % 12 * 5).padStart(2, '0')}`), fmt, { area: false });
+  lines($('ccu'), [{ name: 'today', v: at(c), c: O[0] }, ...(y.some(v => v != null) ? [{ name: 'yesterday', v: at(y), c: 'var(--s2)' }] : [])], s.map(i => `${String(Math.floor(i / 12)).padStart(2, '0')}:${String(i % 12 * 5).padStart(2, '0')}`), fmt, { area: false });
 }
 
 let person = null;
 async function lookUp(q) {
   q = q.trim().replace(/^@/, ''); const msg = $('pMsg'); if (!q) return;
-  if (!isOwner()) { msg.textContent = 'Only the owner can look players up. Press Connection and connect with the database secret.'; return; }
+  if (!isOwner()) { msg.textContent = 'Only the owner can look players up. Press the link button at the top right and connect with the database secret.'; return; }
   msg.textContent = 'Looking…'; person = null; render();
   try {
     let id = q;
@@ -876,12 +968,12 @@ function player(w, versus, today) {
   else $('pDay').innerHTML = `<tbody><tr><td style="white-space:normal">${OWNER_ONLY}</td></tr></tbody>`;
   if (!person) { $('pOut').innerHTML = ''; return; }
   const i = person.info || {}, vis = Object.values(person.visits || {}).sort((a, b) => b.t - a.t), buys = listOf(db).filter(s => String(s.uid) === String(person.id)), f = vis.reduce((m, r) => { for (const k in r.ob || {}) m[k] = 1; return m; }, {}), got = ONB.filter(([k]) => f[k]);
-  const pair = (n, v) => v == null || v === '' ? '' : `<div class="l" style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="sub">${n}</span><b style="font-weight:600;text-align:end">${esc(v)}</b></div>`;
-  $('pOut').innerHTML = `<div class="g c4">${kpi(i.dn || i.n || 'Player', '@' + (i.n || person.id), `ID ${esc(person.id)}`)}${kpi('Last visit', vis[0] ? ago(vis[0].t) : '–', `${fmt(vis.length)} visits on record`)}${kpi('Average visit', vis.length ? minSec(GROUP.avg.f(vis)) : '–', i.playtime ? `${minSec(i.playtime)} in total` : '')}${kpi('Robux spent', fmt(total(buys, s => s.gross)) + ' R$', `${buys.length} purchase${buys.length === 1 ? '' : 's'} in the loaded sales`)}</div>
-    <div class="g c3"><div class="card"><div class="top"><h2>Profile</h2></div>${pair('First played', i.first ? nice(utcDay(i.first * 86400)) : null)}${pair('Country', i.c && regionName(i.c))}${pair('Language', i.l && langName(i.l))}${pair('Device', i.d && cap(i.d))}${pair('First arrived by', i.fo && (ORIGINS[i.fo] || i.fo))}${pair('Passes', i.passes)}${pair('Daily streak', i.daily)}</div>
-    <div class="card"><div class="top"><h2>Progress</h2></div>${pair('Rounds played', i.played != null ? fmt(i.played) : null)}${pair('Rounds won', i.played ? `${fmt(i.wins)} (${pct(i.wins, i.played)})` : null)}${pair('Words right', i.solved != null ? fmt(i.solved) : null)}${pair('Best win streak', i.bestWinStreak)}${pair('Coins now', i.coins != null ? fmt(i.coins) : null)}${pair('Coins earned ever', i.earned != null ? fmt(i.earned) : null)}${pair('Pets', i.pets)}${pair('Crates opened', i.crates)}</div>
-    <div class="card"><div class="top"><h2>Bought with Robux</h2></div>${buys.length ? buys.slice(0, 12).map(s => pair(esc(s.item), `${fmt(s.gross)} R$, ${ago(s.t)}`)).join('') : '<p class="empty">Nothing in the loaded sales.</p>'}${got.length ? `<p class="sub" style="margin-top:12px">Got as far as “${esc(got.at(-1)[1])}” in the new player steps.</p>` : ''}</div></div>
-    <div class="card" style="margin-bottom:18px"><div class="top"><h2>Every visit</h2><button class="btn" data-csv="visT">Download CSV</button></div><div class="scroll"><table id="visT"></table></div></div>`;
+  const pair = (n, v) => v == null || v === '' ? '' : `<div><span>${n}</span><b>${esc(v)}</b></div>`;
+  $('pOut').innerHTML = `<div class="strip">${kpi(i.dn || i.n || 'Player', '@' + (i.n || person.id), `ID ${esc(person.id)}`)}${kpi('Last visit', vis[0] ? ago(vis[0].t) : '–', `${fmt(vis.length)} ${vis.length === 1 ? 'visit' : 'visits'} on record`)}${kpi('Average visit', vis.length ? minSec(GROUP.avg.f(vis)) : '–', i.playtime ? `${minSec(i.playtime)} in total` : '')}${kpi('Robux spent', fmt(total(buys, s => s.gross)) + ' R$', `${buys.length} purchase${buys.length === 1 ? '' : 's'} in the loaded sales`)}</div>
+    <div class="g c3"><div class="card"><div class="top"><h2>Profile</h2></div><div class="facts">${pair('First played', i.first ? nice(utcDay(i.first * 86400)) : null)}${pair('Country', i.c && regionName(i.c))}${pair('Language', i.l && langName(i.l))}${pair('Device', i.d && cap(i.d))}${pair('First arrived by', i.fo && (ORIGINS[i.fo] || i.fo))}${pair('Passes', i.passes)}${pair('Daily streak', i.daily)}</div></div>
+    <div class="card"><div class="top"><h2>Progress</h2></div><div class="facts">${pair('Rounds played', i.played != null ? fmt(i.played) : null)}${pair('Rounds won', i.played ? `${fmt(i.wins)} (${pct(i.wins, i.played)})` : null)}${pair('Words right', i.solved != null ? fmt(i.solved) : null)}${pair('Best win streak', i.bestWinStreak)}${pair('Coins now', i.coins != null ? fmt(i.coins) : null)}${pair('Coins earned ever', i.earned != null ? fmt(i.earned) : null)}${pair('Pets', i.pets)}${pair('Crates opened', i.crates)}</div></div>
+    <div class="card"><div class="top"><h2>Bought with Robux</h2></div><div class="facts">${buys.length ? buys.slice(0, 12).map(s => pair(esc(s.item), `${fmt(s.gross)} R$, ${ago(s.t)}`)).join('') : '<p class="empty">Nothing in the loaded sales.</p>'}</div>${got.length ? `<p class="sub" style="margin-top:12px">Got as far as “${esc(got.at(-1)[1])}” in the new player steps.</p>` : ''}</div></div>
+    <div class="card"><div class="top"><h2>Every visit</h2><button class="btn" data-csv="visT">Download CSV</button></div><div class="scroll"><table id="visT"></table></div></div>`;
   table('visT', [['When', r => r.t, v => new Date(v * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })], ['Stayed', r => r.s, minSec], ['Rounds', r => rounds(r, 'j'), fmt], ['Won', r => rounds(r, 'win'), fmt], ['Words right', r => rounds(r, 'words'), fmt], ['Coins earned', r => sum(r.ci), fmt], ['Robux', r => robux(r), fmt], ['Device', r => r.d, cap, true], ['Arrived by', r => r.o, v => ORIGINS[v] || v, true], ['Left', r => r.w, v => WHERE[v] || v, true], ['Last thing they did', r => r.x, null, true]], vis);
 }
 
@@ -900,8 +992,8 @@ function roblox() {
     // rates and averages count each day by its players, or a day with 8 players weighs as much as one with 2,000
     const n = d => x.days.DailyActiveUsers[d[0]] || 0, all = total(l, n); return all ? total(l, d => d[1] * n(d)) / all : null; };
   const days = Object.keys(x.days[rbxM]).sort();
-  $('rbx').innerHTML = `<p class="sub" style="margin-bottom:14px">From Roblox, copied ${ago(x.updated)}. Each number is the daily average of its newest 7 days. Press one to see it day by day.</p><div class="g c4">${have.map(k => `<button class="card kpi" data-rbx="${k}" aria-pressed="${k === rbxM}"><small>${RBX[k][0]}</small><b>${last(k) == null ? '–' : esc(showOf(k, Object.values(x.days[k]))(last(k)))}</b>${last(k) == null ? '<em>too early to tell</em>' : ''}</button>`).join('')}</div><div class="card g"><div><h2 style="margin-bottom:12px">${RBX[rbxM][0]}, day by day</h2><div id="rbxC"></div></div></div>${Object.entries(RSPLIT).filter(([d]) => x.by?.[d]).map(([d, n]) => `<div class="card" style="margin-bottom:18px"><div class="top"><h2>${n}, last ${x.splitDays} days</h2></div><div class="scroll"><table id="rb_${d}"></table></div></div>`).join('')}`;
-  lines($('rbxC'), [{ name: RBX[rbxM][0].toLowerCase(), v: days.map(d => x.days[rbxM][d]), c: O[0] }], days.map(nice), showOf(rbxM, Object.values(x.days[rbxM])));
+  $('rbx').innerHTML = `<p class="sub" style="margin-bottom:14px">From Roblox, copied ${ago(x.updated)}. Each number is the daily average of its newest 7 days. Press one to see it day by day.</p><div class="strip">${have.map(k => `<button class="kpi" data-rbx="${k}" aria-pressed="${k === rbxM}"><small>${RBX[k][0]}</small><b>${last(k) == null ? '–' : esc(showOf(k, Object.values(x.days[k]))(last(k)))}</b>${last(k) == null ? '<em>too early to tell</em>' : ''}</button>`).join('')}</div><div class="card"><div class="top"><h2>${RBX[rbxM][0]}, day by day</h2></div><div id="rbxC"></div></div>${Object.entries(RSPLIT).filter(([d]) => x.by?.[d]).map(([d, n]) => `<div class="card"><div class="top"><h2>${n}, last ${x.splitDays} days</h2></div><div class="scroll"><table id="rb_${d}"></table></div></div>`).join('')}`;
+  (days.length > 45 ? lines : bars)($('rbxC'), [{ name: RBX[rbxM][0].toLowerCase(), v: days.map(d => x.days[rbxM][d]), c: O[0] }], days.map(nice), showOf(rbxM, Object.values(x.days[rbxM])));
   for (const d of Object.keys(RSPLIT)) if (x.by?.[d]) {
     const rows = Object.entries(x.by[d]).map(([k, v]) => ({ k, ...v })), ks = Object.keys(RBX).filter(k => rows.some(r => r[k] != null));
     const cols = ks.map(k => [RBX[k][0].replace('Players per day', 'Players'), r => r[k], showOf(k, rows.map(r => r[k] ?? 0))]);
@@ -912,23 +1004,31 @@ function roblox() {
 
 // ---------- filters ----------
 let open = null;
+const FDIMS = Object.keys(DIMS).filter(k => !DIMS[k].noFilter), CHEV = '<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 6l6 6-6 6"/></svg>';
 function drawFilters() {
-  const dims = Object.keys(DIMS).filter(k => !DIMS[k].noFilter);
-  $('filters').innerHTML = `<span class="sub">Filter</span>` + dims.map(k => { const p = picked[k]; return `<button class="btn${p ? ' on' : ''}" data-f="${k}" aria-haspopup="dialog" aria-expanded="${open === k}">${DIMS[k].name}${p ? ': ' + esc(p.length > 1 ? p.length + ' picked' : labelOf(k, p[0])) : ''}</button>`; }).join('') + (filtered() ? '<button class="btn" data-clear="1">Clear all</button>' : '');
+  $('filters').innerHTML = `<button class="btn" data-f="*" aria-haspopup="dialog" aria-expanded="${!!open}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filter</button>`
+    + FDIMS.filter(k => picked[k]).map(k => { const p = picked[k]; return `<span class="chip"><button data-f="${k}" aria-haspopup="dialog">${DIMS[k].name}<b>${esc(p.length > 2 ? p.length + ' picked' : p.map(v => labelOf(k, v)).join(' or '))}</b></button><button data-un="${k}" aria-label="Remove ${DIMS[k].name} filter">✕</button></span>`; }).join('')
+    + (Object.keys(picked).length > 1 ? '<button class="quiet" data-clear="1">Clear all</button>' : '');
 }
-function openFilter(k) {
-  open = k; const D = DIMS[k], rows = getSpan().list.flatMap(d => (rowsOf(d) || []).filter(r => passes(r, k))), g = new Map(groupBy(rows, k).map(([v, l]) => [v, l.length]));
-  for (const v of picked[k] || []) if (!g.has(v)) g.set(v, 0);
-  const pop = $('pop'), list = [...g];
-  pop.innerHTML = `${list.length > 8 ? '<input type="search" placeholder="Search" aria-label="Search">' : ''}<div class="list">${list.length ? list.map(([v, n]) => `<label><input type="checkbox" value="${esc(v)}"${picked[k]?.includes(v) ? ' checked' : ''}><span>${esc(labelOf(k, v))}</span><span>${fmt(n)}</span></label>`).join('') : '<p class="empty">No visits in these dates yet.</p>'}</div>`;
-  const at = document.querySelector(`[data-f="${k}"]`).getBoundingClientRect();
-  pop.style.display = 'block'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', D.name);
-  pop.style.left = Math.max(8, Math.min(at.left, innerWidth - 300)) + scrollX + 'px'; pop.style.top = at.bottom + 6 + scrollY + 'px';
-  pop.onchange = e => { if (e.target.type !== 'checkbox') return; const v = [...pop.querySelectorAll('input:checked')].map(i => i.value); if (v.length) picked[k] = v; else delete picked[k]; store.set('filters', picked); step = null; render(); };
-  pop.oninput = e => { if (e.target.type === 'search') for (const l of pop.querySelectorAll('label')) l.style.display = l.textContent.toLowerCase().includes(e.target.value.toLowerCase()) ? '' : 'none'; };
-  pop.querySelector('input')?.focus(); render();
+// k: what to filter by, or '*' for the list of everything you can filter by; opened from inside the box it stays where it is
+function openFilter(k, at) {
+  open = k; const pop = $('pop');
+  if (at) { const b = at.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.left, document.documentElement.clientWidth - 296)) + scrollX + 'px'; pop.style.top = b.bottom + 6 + scrollY + 'px'; }
+  pop.style.display = 'block'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', k === '*' ? 'Filters' : DIMS[k].name);
+  if (k === '*') {
+    pop.innerHTML = `<div class="list">${FDIMS.map(x => `<button data-f="${x}"><span>${DIMS[x].name}</span><span>${picked[x] ? picked[x].length + ' picked ' : ''}${CHEV}</span></button>`).join('')}</div>`;
+    pop.onchange = pop.oninput = null;
+  } else {
+    const rows = getSpan().list.flatMap(d => (rowsOf(d) || []).filter(r => passes(r, k))), g = new Map(groupBy(rows, k).map(([v, l]) => [v, l.length]));
+    for (const v of picked[k] || []) if (!g.has(v)) g.set(v, 0);
+    const list = [...g];
+    pop.innerHTML = `<button class="back" data-f="*" aria-label="Back to all filters"><span style="transform:scaleX(-1);display:grid">${CHEV}</span>${DIMS[k].name}</button>${list.length > 8 ? '<input type="search" placeholder="Search" aria-label="Search">' : ''}<div class="list">${list.length ? list.map(([v, n]) => `<label><input type="checkbox" value="${esc(v)}"${picked[k]?.includes(v) ? ' checked' : ''}><span>${esc(labelOf(k, v))}</span><span>${fmt(n)}</span></label>`).join('') : '<p class="empty" style="padding:10px">No visits in these dates yet.</p>'}</div>`;
+    pop.onchange = e => { if (e.target.type !== 'checkbox') return; const v = [...pop.querySelectorAll('input:checked')].map(i => i.value); if (v.length) picked[k] = v; else delete picked[k]; store.set('filters', picked); step = null; render(); };
+    pop.oninput = e => { if (e.target.type === 'search') for (const l of pop.querySelectorAll('label')) l.style.display = l.textContent.toLowerCase().includes(e.target.value.toLowerCase()) ? '' : 'none'; };
+  }
+  (pop.querySelector('input') || pop.querySelector('.list button'))?.focus(); render();
 }
-function closeFilter(back) { if (!open) return; const k = open; open = null; $('pop').style.display = 'none'; render(); if (back) requestAnimationFrame(() => document.querySelector(`[data-f="${k}"]`)?.focus()); }
+function closeFilter(back) { if (!open) return; open = null; $('pop').style.display = 'none'; render(); if (back) requestAnimationFrame(() => document.querySelector('#filters [data-f="*"]')?.focus()); }
 
 // ---------- sample data: made-up players whose visits also make up the daily counters, so both must always agree ----------
 function makeDemo() {
@@ -999,10 +1099,19 @@ function makeDemo() {
 }
 
 // ---------- controls ----------
-function go(p) { page = PAGES[p] ? p : 'overview'; closeFilter(); $('title').textContent = PAGES[page]; for (const e of document.querySelectorAll('.page')) e.classList.toggle('on', e.id === 'p-' + page); for (const b of $('nav').querySelectorAll('button')) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (page === 'servers') pollServers(); if (page === 'player' && !demo) owner.days = {}; render(); }
-$('nav').innerHTML = `<div class="brand"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9.500" height="9.500" rx="2"/><rect x="12.500" y="2" width="9.500" height="9.500" rx="2"/><rect x="2" y="12.500" width="9.500" height="9.500" rx="2"/><rect x="12.500" y="12.500" width="9.500" height="9.500" rx="2"/></svg>Guess the Word</div>` + Object.entries(PAGES).map(([k, n]) => `${k === 'servers' ? '<hr>' : ''}<button data-page="${k}"><svg viewBox="0 0 24 24">${I[k]}</svg>${n}</button>`).join('');
+function go(p) { hideTip(); page = PAGES[p] ? p : 'overview'; closeFilter(); $('title').textContent = $('crumb').textContent = PAGES[page]; for (const e of document.querySelectorAll('.page')) e.classList.toggle('on', e.id === 'p-' + page); for (const b of $('nav').querySelectorAll('button')) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (page === 'servers') pollServers(); if (page === 'player' && !demo) owner.days = {}; render(); }
+$('nav').innerHTML = NAV.map(([n, l]) => (n ? `<h3>${n}</h3>` : '') + l.map(k => `<button data-page="${k}"><svg class="i" viewBox="0 0 24 24">${I[k]}</svg><span>${PAGES[k]}</span></button>`).join('')).join('');
+// the search box narrows the page list; Enter opens the first match, or looks the text up as a player
+$('q').oninput = () => { const t = $('q').value.trim().toLowerCase(); for (const b of $('nav').querySelectorAll('button')) b.style.display = b.textContent.toLowerCase().includes(t) ? '' : 'none'; };
+$('q').onkeydown = e => {
+  if (e.key !== 'Enter' && e.key !== 'Escape') return;
+  const t = $('q').value.trim(), hit = [...$('nav').querySelectorAll('button')].find(b => b.style.display !== 'none'); $('q').value = ''; $('q').oninput(); $('q').blur();
+  if (e.key !== 'Enter' || !t) return;
+  if (hit) hit.click(); else { location.hash = 'player'; $('pQ').value = t; lookUp(t); }
+};
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.body.classList.contains('locked')) { e.preventDefault(); $('q').focus(); } });
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (PAGES[p]) go(p); });
-$('presets').innerHTML = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All time'], ['custom', 'Pick dates']].map(([k, n]) => `<button class="btn" data-span="${k}">${n}</button>`).join('');
+$('presets').innerHTML = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['all', 'All time'], ['custom', 'Pick dates']].map(([k, n]) => `<button data-span="${k}">${n}</button>`).join('');
 function pressSpan() { for (const b of document.querySelectorAll('[data-span]')) b.setAttribute('aria-pressed', b.dataset.span === span.k); $('dates').classList.toggle('on', span.k === 'custom'); }
 function setSpan(v) { span = v; step = null; store.set('span', span); pressSpan(); render(); }
 for (const id of ['dFrom', 'dTo']) $(id).onchange = () => { let a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; setSpan({ k: 'custom', from: a, to: b }); };
@@ -1010,11 +1119,12 @@ if (span.k === 'custom') { $('dFrom').value = span.from; $('dTo').value = span.t
 
 document.addEventListener('click', e => {
   if (open && !e.target.closest('#pop') && !e.target.closest('[data-f]')) closeFilter();
-  const b = e.target.closest('[data-page],[data-go],[data-span],[data-f],[data-clear],[data-m],[data-step],[data-sort],[data-csv],[data-server],[data-player],[data-rbx]'); if (!b) return;
+  const b = e.target.closest('[data-page],[data-go],[data-span],[data-f],[data-un],[data-clear],[data-m],[data-step],[data-sort],[data-csv],[data-server],[data-player],[data-rbx]'); if (!b) return;
   const d = b.dataset;
   if (d.page || d.go) { const p = d.page || d.go; if (location.hash.slice(1) === p) go(p); else location.hash = p; scrollTo(0, 0); }
   else if (d.span) { if (d.span !== 'custom') return setSpan({ k: d.span }); const w = getSpan(); $('dFrom').value = w.from; $('dTo').value = w.to; setSpan({ k: 'custom', from: w.from, to: w.to }); }
-  else if (d.f) open === d.f ? closeFilter() : openFilter(d.f);
+  else if (d.f) { if (b.closest('#pop')) openFilter(d.f); else open ? closeFilter() : openFilter(d.f, b); }
+  else if (d.un) { delete picked[d.un]; store.set('filters', picked); step = null; closeFilter(); render(); }
   else if (d.clear) { picked = {}; store.set('filters', picked); step = null; render(); }
   else if (d.m) { metric = d.m; store.set('metric', metric); render(); }
   else if (d.step) { step = +d.step; render(); }
@@ -1025,10 +1135,10 @@ document.addEventListener('click', e => {
   else if (d.rbx) { rbxM = d.rbx; render(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeFilter(true); hideTip(); } if (e.key === 'Enter' && e.target.matches('tr[tabindex]')) e.target.click(); });
-$('bRaw').onclick = () => { const rows = rowsIn(getSpan().list), dims = Object.keys(DIMS).filter(k => k !== 'day'); saveCsv([['joined_utc', 'seconds', ...dims, 'rounds', 'rounds_quit', 'rounds_won', 'words_right', 'seconds_to_first_round', 'coins_in', 'coins_out', 'coins_left', 'robux_windows', 'robux_gross', ...ONB.map(o => 'step_' + o[0])], ...rows.map(r => [new Date(r.t * 1000).toISOString(), r.s, ...dims.map(k => [].concat(DIMS[k].get(r)).map(v => labelOf(k, v)).join(' + ')), rounds(r, 'j'), rounds(r, 'q'), rounds(r, 'win'), rounds(r, 'words'), r.r1, sum(r.ci), sum(r.co), r.cb, prompts(r, 's'), robux(r), ...ONB.map(o => r.ob?.[o[0]])])], `visits-${getSpan().from}-to-${getSpan().to}.csv`); };
+$('bRaw').onclick = () => { const rows = rowsIn(getSpan().list), dims = Object.keys(DIMS).filter(k => k !== 'day'); saveCsv([['joined_utc', 'seconds', ...dims, 'rounds', 'rounds_quit', 'rounds_won', 'words_right', 'seconds_to_first_round', 'coins_in', 'coins_out', 'coins_left', 'robux_windows', 'robux_gross', ...ONB.map(o => 'step_' + o[0])], ...rows.map(r => [new Date(r.t * 1000).toISOString(), r.s, ...dims.map(k => [].concat(DIMS[k].get(r)).map(v => labelOf(k, v)).join(' + ')), rounds(r, 'j'), rounds(r, 'q'), rounds(r, 'win'), rounds(r, 'words'), r.r1, sum(r.ci), sum(r.co), r.cb, prompts(r, 's'), Object.values(r.rb || {}).reduce((a, v) => a + (v.g || 0), 0), ...ONB.map(o => r.ob?.[o[0]])])], `visits-${getSpan().from}-to-${getSpan().to}.csv`); };
 $('bGoal').onclick = () => { const v = prompt('Robux you want to make this month', store.get('goal', 10000)); const n = Math.round(+String(v ?? '').replace(/[ ,.]/g, '')); if (n > 0) { store.set('goal', n); render(); } };
 $('pForm').onsubmit = e => { e.preventDefault(); lookUp($('pQ').value); };
-const showMode = () => { $('bMode').textContent = mode === 'net' ? 'Robux after Roblox’s 30%' : 'Robux before Roblox’s 30%'; };
+const showMode = () => { $('bMode').textContent = mode === 'net' ? 'After 30% fee' : 'Before 30% fee'; };
 $('bMode').onclick = () => { mode = mode === 'net' ? 'gross' : 'net'; store.set('mode', mode); showMode(); render(); };
 const showDark = () => { const on = store.get('dark', false); document.documentElement.style.colorScheme = on ? 'dark' : 'light'; $('bDark').setAttribute('aria-pressed', on); };
 $('bDark').onclick = () => { store.set('dark', !store.get('dark', false)); showDark(); };
@@ -1037,11 +1147,11 @@ $('bTests').onclick = () => { showTests = !showTests; store.set('tests', showTes
 
 // one tooltip for every mark: hover or keyboard focus
 const tip = $('tip');
-function showTip(el, x, y) { tip.textContent = el.dataset.t; tip.style.display = 'block'; const b = tip.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - b.width - 6)) + 'px'; tip.style.top = (y - b.height - 12 < 6 ? y + 18 : y - b.height - 12) + 'px'; }
+function showTip(el, x, y) { tip.replaceChildren(...el.dataset.t.split('\n').map(l => { const d = document.createElement('div'); d.textContent = l; return d; })); tip.style.display = 'block'; const b = tip.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - b.width - 6)) + 'px'; tip.style.top = (y - b.height - 12 < 6 ? y + 18 : y - b.height - 12) + 'px'; }
 function hideTip() { tip.style.display = 'none'; }
 document.addEventListener('pointermove', e => { const el = e.target.closest?.('[data-t]'); el ? showTip(el, e.clientX, e.clientY) : hideTip(); });
 document.addEventListener('focusin', e => { const el = e.target.closest?.('[data-t]'); if (el && el.matches(':focus-visible')) { const b = el.getBoundingClientRect(); showTip(el, b.left + b.width / 2, b.top); } });
-document.addEventListener('focusout', hideTip); addEventListener('scroll', hideTip, { passive: true });
+document.addEventListener('focusout', hideTip); addEventListener('scroll', hideTip, { passive: true }); document.addEventListener('pointerdown', hideTip);
 
 // opening the form leaves the live connection running; pressing Connection again goes back
 async function unlock(password) {
@@ -1063,6 +1173,7 @@ $('viewForm').onsubmit = async e => {
   button.disabled = false;
 };
 $('bSetup').onclick = () => { const open = $('setup').style.display !== 'block'; if (!open && !demo && !(conn?.url && conn?.key)) return; if (open) { $('fUrl').value = conn?.view ? '' : conn?.url || ''; $('fKey').value = conn?.view ? '' : conn?.key || ''; } showApp(!open); render(); };
+$('bBack').onclick = () => $('bSetup').click();
 $('bDemo').onclick = () => { demo = true; connect(); };
 $('form').onsubmit = e => {
   e.preventDefault();
